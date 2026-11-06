@@ -8,7 +8,7 @@ import {
   type SchematicEdit,
 } from "@icm/edit-engine";
 import { flattenRichText, semanticTextDocument } from "@icm/model";
-import { resolveAnnotationText } from "@icm/derived";
+import { isMosBulkRoute, resolveAnnotationText } from "@icm/derived";
 import type {
   Annotation,
   DraftingObject,
@@ -552,8 +552,14 @@ export function usePropertiesEditor(options: UsePropertiesEditorOptions) {
     const styleOverride = { ...(route.styleOverride ?? {}) };
     if (value.appearance.color === "auto") delete styleOverride.color;
     else styleOverride.color = value.appearance.color;
-    if (value.appearance.lineStyle === "solid") delete styleOverride.lineStyle;
-    else styleOverride.lineStyle = value.appearance.lineStyle;
+    if (
+      value.appearance.lineStyle === "solid" &&
+      !isMosBulkRoute(options.document, route)
+    ) {
+      delete styleOverride.lineStyle;
+    } else {
+      styleOverride.lineStyle = value.appearance.lineStyle;
+    }
     if (value.appearance.directionArrow === "none") delete styleOverride.arrow;
     else styleOverride.arrow = value.appearance.directionArrow;
     // Flat crossings are the default, so an unticked box stores nothing.

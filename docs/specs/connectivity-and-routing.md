@@ -176,7 +176,9 @@ kernel, stable leg identity, and Route transaction.
   consume the same resolved endpoint geometry.
 
 Routes may present as `wire`, `bulk-dashed`, or `power-rail`; presentation does
-not alter Net identity. `bulk-dashed` is used for explicit MOS B routing.
+not alter Net identity. `bulk-dashed` is used for explicit MOS B routing and
+uses its dedicated dashed pattern by default. A bulk Route may carry an
+explicit `lineStyle` override for a solid, ordinary dashed, or dotted drawing.
 Manual MOS instances without explicit B membership first use a configured
 cell-default Net; without one, bulk remains unresolved in the editable graph.
 Pasting a supply marker settles a body default the target Cell does not have

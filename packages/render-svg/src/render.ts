@@ -1221,7 +1221,13 @@ export function buildSvgScene(
         presentation === "power-rail" && powerRailNetIds.has(route.netId);
       const dash =
         presentation === "bulk-dashed"
-          ? ' stroke-dasharray="3 3"'
+          ? route.styleOverride?.lineStyle === "solid"
+            ? ""
+            : route.styleOverride?.lineStyle === "dotted"
+              ? ' stroke-dasharray="2 3"'
+              : route.styleOverride?.lineStyle === "dashed"
+                ? ' stroke-dasharray="6 4"'
+                : ' stroke-dasharray="3 3"'
           : route.styleOverride?.lineStyle === "dashed"
             ? ' stroke-dasharray="6 4"'
             : route.styleOverride?.lineStyle === "dotted"

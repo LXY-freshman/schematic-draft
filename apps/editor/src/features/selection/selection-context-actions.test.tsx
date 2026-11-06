@@ -187,6 +187,8 @@ describe("selection context actions", () => {
     expect(markup).toContain('aria-label="MOS bulk route actions"');
     expect(markup).toContain("Bulk connection");
     expect(markup).toContain("Follows <strong>M1</strong> line color");
+    expect(markup).toContain('aria-label="Bulk line style"');
+    expect(markup).toContain('value="dashed" selected=""');
     expect(markup).toContain("Delete bulk connection");
     expect(markup).not.toContain("Electrical route");
     expect(markup).not.toContain("Wire color");

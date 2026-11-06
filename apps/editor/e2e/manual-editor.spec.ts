@@ -2134,6 +2134,13 @@ test("keeps DMOS bulk hidden until drawing an explicit bulk route", async ({
   await expect(page.getByLabel("MOS bulk route actions")).toContainText(
     "Follows M1 line color",
   );
+  const bulkActions = page.getByLabel("MOS bulk route actions");
+  const bulkStyle = bulkActions.getByLabel("Bulk line style");
+  await expect(bulkStyle).toHaveValue("dashed");
+  await bulkStyle.selectOption("solid");
+  await expect(bulkRoute).not.toHaveAttribute("stroke-dasharray");
+  await bulkStyle.selectOption("dotted");
+  await expect(bulkRoute).toHaveAttribute("stroke-dasharray", "2 3");
   await expect(page.getByLabel("Route actions", { exact: true })).toHaveCount(
     0,
   );

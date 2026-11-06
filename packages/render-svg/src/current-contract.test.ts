@@ -494,8 +494,23 @@ describe("current rendering contract", () => {
       /<polyline[^>]*data-object-id="bulk-route"[^>]*>/u,
     )?.[0];
     expect(route).toContain('data-route-presentation="bulk-dashed"');
-    expect(route).toContain('stroke-dasharray="3 3"');
+    expect(route).not.toContain('stroke-dasharray="3 3"');
     expect(route).toContain('stroke="#dc2626"');
     expect(route).not.toContain('stroke="#059669"');
+
+    document.routes[0]!.styleOverride = {
+      color: "#059669",
+      lineStyle: "dotted",
+    };
+    const dotted = renderDocumentSvg(document, resolver).match(
+      /<polyline[^>]*data-object-id="bulk-route"[^>]*>/u,
+    )?.[0];
+    expect(dotted).toContain('stroke-dasharray="2 3"');
+
+    document.routes[0]!.styleOverride = { color: "#059669" };
+    const defaultStyle = renderDocumentSvg(document, resolver).match(
+      /<polyline[^>]*data-object-id="bulk-route"[^>]*>/u,
+    )?.[0];
+    expect(defaultStyle).toContain('stroke-dasharray="3 3"');
   });
 });

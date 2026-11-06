@@ -252,8 +252,10 @@ Unconnected/No Connect state sits beside the draw action. Hovering the status
 reveals the terminal and binding source; a drawn route's dashed presentation
 is described there too. A visible bulk route inherits its owning MOS instance's
 foreground color instead of carrying independent wire styling. Selecting that
-route identifies it as `Bulk · <instance>` and offers only the bulk-specific
-delete action, rather than the generic wire color, label, and arrow controls.
+route identifies it as `Bulk · <instance>` and offers a Body line-style choice
+plus the bulk-specific delete action, rather than the generic wire color, label,
+and arrow controls. The default Body style is the dedicated dashed pattern;
+an explicit solid, dashed, or dotted choice is preserved on the route.
 Unresolved bulk is not repeated as a second message.
 Drawing is disabled for retained-unplaced instances until they are placed.
 

@@ -190,8 +190,10 @@ is defined.
   terminal on the canvas. Hover the status for the terminal name and connection
   source. A configured default connection shows its Net rather than a warning;
   **Draw** lets you make an explicit route. The dashed route follows the MOS
-  line color; selecting it shows a Bulk-specific action instead of ordinary
-  wire styling controls. Place an unplaced device first.
+  line color; selecting it shows a Body line-style choice and a Bulk-specific
+  delete action instead of ordinary wire styling controls. The default is the
+  dedicated dashed pattern, with solid, dashed, and dotted overrides available.
+  Place an unplaced device first.
 - Netlist export and simulation use actual Bulk connections, including those
   established by placement defaults. Connect a missing Bulk or mark it NoConnect;
   export presets do not repair it. Module interfaces and hierarchy calls retain

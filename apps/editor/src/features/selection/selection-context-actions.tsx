@@ -7,7 +7,10 @@ import {
   type GroupPropertyCodeEditorProps,
 } from "../properties/group-property-code-editor";
 import { RoutePropertyForm } from "../properties/route-property-form";
-import type { RoutePropertyCodeValue } from "../properties/route-property-code";
+import {
+  routePropertyCodeValue,
+  type RoutePropertyCodeValue,
+} from "../properties/route-property-code";
 import { ToolIcon } from "../editor-shell/tool-icon";
 
 export function MosBulkConnectionSection({
@@ -152,12 +155,35 @@ export function RouteActionsSection({
 }) {
   if (!active || !route) return null;
   if (bulkOwnerLabel) {
+    const current = routePropertyCodeValue(document, route, netLabel);
+    const lineStyle = route.styleOverride?.lineStyle ?? "dashed";
     return (
       <section className="context-actions" aria-label="MOS bulk route actions">
         <h2>Bulk connection</h2>
         <p>
           Follows <strong>{bulkOwnerLabel}</strong> line color.
         </p>
+        <label title="Choose how the visible Body connection is drawn.">
+          Body line style
+          <select
+            aria-label="Bulk line style"
+            value={lineStyle}
+            onChange={(event) =>
+              onApply({
+                ...current,
+                appearance: {
+                  ...current.appearance,
+                  lineStyle: event.currentTarget
+                    .value as RoutePropertyCodeValue["appearance"]["lineStyle"],
+                },
+              })
+            }
+          >
+            <option value="solid">Solid</option>
+            <option value="dashed">Dashed</option>
+            <option value="dotted">Dotted</option>
+          </select>
+        </label>
         <button type="button" onClick={onDeleteWire}>
           Delete bulk connection
         </button>
