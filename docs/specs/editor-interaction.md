@@ -145,7 +145,7 @@ appears only on a MOS that declares a bulk drawing, and selects between the
 symbol's default three-terminal variant and its `four-terminal` one. It sits
 with `Value` because it is display state, not appearance paint. An explicit
 Body connection turns it on automatically; the connected Body route and lead
-then share the same line style. It is a Symbol *variant* switch, not a Symbol
+then share the same line style. It is a Symbol _variant_ switch, not a Symbol
 switch: B is a declared terminal of the same Symbol in both drawings — hidden
 as an auxiliary pin in one, drawn on its lead in the other — so pin order,
 netlist projection and existing connections are identical either way, and only
@@ -831,8 +831,8 @@ Open, demo load, and restore replace the entire
 Project through one replacement boundary; they are not Edit Engine
 transactions. Replacement cancels pending recovery for the outgoing Project.
 A complete Project covered by the schema
-24→57 upgrade chain may be upgraded at the read boundary and then enters the
-editor only as schema-60; migrated files are marked as needing save.
+24→61 upgrade chain may be upgraded at the read boundary and then enters the
+editor only as schema-61; migrated files are marked as needing save.
 
 Selection, viewport, active tool, and previews are
 transient and never enter Project JSON. Recovery is scheduled only after a

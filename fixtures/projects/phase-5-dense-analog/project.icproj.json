@@ -421,7 +421,10 @@
   "externalSubcircuitDefinitions": [],
   "id": "project-phase-5-dense-analog",
   "name": "Current Differential Stage",
-  "schemaVersion": 60,
+  "pages": [
+    "document-differential-stage"
+  ],
+  "schemaVersion": 61,
   "simulationFolders": [],
   "source": {
     "dialect": "none",

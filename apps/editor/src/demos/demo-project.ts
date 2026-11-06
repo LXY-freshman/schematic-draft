@@ -21,6 +21,7 @@ const demoProject = CircuitProjectSchema.parse({
   },
   structureRevision: 0,
   topDocumentId: "document-main",
+  pages: ["document-main"],
   documents: [
     {
       id: "document-main",

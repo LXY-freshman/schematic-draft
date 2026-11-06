@@ -173,6 +173,8 @@ import { ExamplesPanel } from "../features/editor-shell/examples-panel";
 import { createExampleCommands } from "../features/editor-shell/example-commands";
 import { createEditorNavigationController } from "../features/hierarchy/editor-navigation-controller";
 import { createProjectStructureCommands } from "../features/hierarchy/project-structure-commands";
+import { ProjectNavigator } from "../features/hierarchy/project-navigator";
+import { PageTabs } from "../features/hierarchy/page-tabs";
 import {
   createLibraryExampleProject,
   libraryProjectExamples,
@@ -285,6 +287,10 @@ const PROPERTIES_WIDTH_STORAGE_KEY = "icm.properties-panel-width.v1";
 const PROPERTIES_WIDTH_MIN = 280;
 const PROPERTIES_WIDTH_MAX = 760;
 const PROPERTIES_WIDTH_RATIO = 0.24;
+const NAVIGATOR_HEIGHT_STORAGE_KEY = "icm.navigator-height.v1";
+const NAVIGATOR_HEIGHT_MIN = 140;
+const NAVIGATOR_HEIGHT_MAX = 520;
+const NAVIGATOR_HEIGHT_DEFAULT = 280;
 
 function defaultPropertiesWidth(viewportWidth: number): number {
   return Math.round(
@@ -322,6 +328,10 @@ export function App({ project: initialProject }: AppProps) {
     pointerX: number;
     width: number;
   } | null>(null);
+  const navigatorResizeOriginRef = useRef<{
+    pointerY: number;
+    height: number;
+  } | null>(null);
   const propertiesResizeOriginRef = useRef<{
     pointerX: number;
     width: number;
@@ -339,6 +349,26 @@ export function App({ project: initialProject }: AppProps) {
       return defaultPropertiesWidth(window.innerWidth);
     }
   });
+  const [navigatorHeight, setNavigatorHeightState] = useState(() => {
+    if (typeof window === "undefined") return NAVIGATOR_HEIGHT_DEFAULT;
+    const stored = Number(
+      window.localStorage.getItem(NAVIGATOR_HEIGHT_STORAGE_KEY),
+    );
+    return Number.isFinite(stored)
+      ? Math.min(NAVIGATOR_HEIGHT_MAX, Math.max(NAVIGATOR_HEIGHT_MIN, stored))
+      : NAVIGATOR_HEIGHT_DEFAULT;
+  });
+  const setNavigatorHeight = (height: number): void => {
+    const next = Math.round(
+      Math.min(NAVIGATOR_HEIGHT_MAX, Math.max(NAVIGATOR_HEIGHT_MIN, height)),
+    );
+    setNavigatorHeightState(next);
+    try {
+      window.localStorage.setItem(NAVIGATOR_HEIGHT_STORAGE_KEY, String(next));
+    } catch {
+      // The panel remains resizable when browser storage is unavailable.
+    }
+  };
   const setPropertiesWidth = (width: number): void => {
     const next = Math.round(
       Math.min(PROPERTIES_WIDTH_MAX, Math.max(PROPERTIES_WIDTH_MIN, width)),
@@ -352,8 +382,11 @@ export function App({ project: initialProject }: AppProps) {
   };
   const {
     libraryPanelOpen,
+    navigatorPanelOpen,
+    pageTabsOpen,
     libraryWidth,
     setLibraryWidth,
+    setLibraryPanelOpen,
     compactLayout,
     compactLibraryPanelOpen,
     setCompactLibraryPanelOpen,
@@ -370,6 +403,8 @@ export function App({ project: initialProject }: AppProps) {
     closeSearch,
     toggleExamplesPanel: toggleExamplesPanelFromShell,
     toggleLibraryPanel,
+    setNavigatorPanelOpen,
+    setPageTabsOpen,
   } = useEditorPanels({
     initialCompact: compactLayoutMatches(COMPACT_LAYOUT_MEDIA_QUERY),
     compactMediaQuery: COMPACT_LAYOUT_MEDIA_QUERY,
@@ -381,6 +416,10 @@ export function App({ project: initialProject }: AppProps) {
   const visibleLibraryPanelOpen = compactLayout
     ? compactLibraryPanelOpen
     : libraryPanelOpen;
+  const leftDockOpen = navigatorPanelOpen || visibleLibraryPanelOpen;
+  const [activePageId, setActivePageId] = useState(
+    preparedInitialProject.pages[0] ?? preparedInitialProject.topDocumentId,
+  );
 
   const [recoveryFailureDismissed, setRecoveryFailureDismissed] =
     useState(false);
@@ -591,6 +630,7 @@ export function App({ project: initialProject }: AppProps) {
       setImportReport(null);
       setImportReviewOpen(false);
       const nextDocument = replaceProject(nextProject);
+      setActivePageId(nextProject.pages[0] ?? nextProject.topDocumentId);
       documentViewBoxes.current = new Map();
       setDocumentStack([]);
       setViewBox(nextViewBox, nextDocument.presentation.grid);
@@ -793,6 +833,9 @@ export function App({ project: initialProject }: AppProps) {
     });
   const {
     createCell,
+    createPage,
+    duplicatePage,
+    deletePage,
     renameCell,
     deleteCell,
     updateCellPortDirection,
@@ -1602,7 +1645,12 @@ export function App({ project: initialProject }: AppProps) {
   const cellInsertCandidates = useMemo(
     () =>
       project.documents.flatMap((candidate) => {
-        if (candidate.id === document.id || !candidate.netlist) return [];
+        if (
+          candidate.id === document.id ||
+          project.pages.includes(candidate.id) ||
+          !candidate.netlist
+        )
+          return [];
         const definition = resolver.resolve(
           hierarchicalSymbolId(candidate.netlist.name),
         )?.definition;
@@ -2467,6 +2515,41 @@ export function App({ project: initialProject }: AppProps) {
     selectedInstance,
     setStatus,
   });
+
+  const openPage = (pageId: string): void => {
+    if (!project.pages.includes(pageId)) return;
+    setActivePageId(pageId);
+    setDocumentStack([]);
+    switchDocument(pageId);
+  };
+
+  const openCellFromNavigator = (documentId: string): void => {
+    if (project.pages.includes(documentId)) {
+      openPage(documentId);
+      return;
+    }
+    selectDocumentFromHierarchy(documentId);
+  };
+
+  const managePage = (pageId: string): void => {
+    openPage(pageId);
+    setCellManagerOpen(true);
+  };
+
+  const createPageFromNavigator = (): void => {
+    const name = window.prompt("New Page name", "New Page");
+    if (name?.trim()) {
+      const pageId = createPage(name);
+      if (pageId) {
+        setActivePageId(pageId);
+        setDocumentStack([]);
+      }
+    }
+  };
+
+  const createCellFromNavigator = (): void => {
+    setCellManagerOpen(true);
+  };
   useEffect(() => {
     if (!selectedRouteId) setSelectedRouteSegmentIndex(null);
   }, [selectedRouteId]);
@@ -3715,6 +3798,23 @@ export function App({ project: initialProject }: AppProps) {
         helpButtonRef={helpButtonRef}
         helpOpen={helpOpen}
         onOpenHelp={() => setHelpOpen(true)}
+        viewControls={{
+          navigatorOpen: navigatorPanelOpen,
+          devicesOpen: visibleLibraryPanelOpen,
+          pageTabsOpen,
+          onToggleNavigator: () => setNavigatorPanelOpen((open) => !open),
+          onToggleDevices: toggleLibraryPanel,
+          onTogglePageTabs: () => setPageTabsOpen((open) => !open),
+          onRestoreDefaultLayout: () => {
+            setNavigatorPanelOpen(true);
+            setPageTabsOpen(true);
+            setLibraryPanelOpen(true);
+            setCompactLibraryPanelOpen(false);
+            setLibraryWidth(248);
+            setNavigatorHeight(NAVIGATOR_HEIGHT_DEFAULT);
+            setStatus("Restored default panel layout");
+          },
+        }}
         drawingToolbar={{
           leftPanelMode,
           libraryPanelOpen: visibleLibraryPanelOpen,
@@ -3759,7 +3859,10 @@ export function App({ project: initialProject }: AppProps) {
           canEnter: hasHierarchyEnterSelection,
           onUp: returnToParentDocument,
           onTop: returnToTopDocument,
-          onSelectDocument: selectDocumentFromHierarchy,
+          onSelectDocument: (documentId) => {
+            if (project.pages.includes(documentId)) setActivePageId(documentId);
+            selectDocumentFromHierarchy(documentId);
+          },
           onEnter: enterSelectedHierarchy,
           onManageCells: () => setCellManagerOpen(true),
           onPlaceCell: placeCellInstance,
@@ -3787,6 +3890,27 @@ export function App({ project: initialProject }: AppProps) {
           },
         }}
       />
+      {pageTabsOpen ? (
+        <PageTabs
+          project={project}
+          activePageId={activePageId}
+          onOpen={openPage}
+          onCreate={createPageFromNavigator}
+          onRename={managePage}
+          onDuplicate={(pageId) => {
+            const created = duplicatePage(pageId);
+            if (created) setActivePageId(created);
+          }}
+          onDelete={(pageId) => {
+            if (deletePage(pageId)) {
+              const next = project.pages.find(
+                (candidate) => candidate !== pageId,
+              );
+              if (next) setActivePageId(next);
+            }
+          }}
+        />
+      ) : null}
       <EditorDialogLayer
         help={
           helpOpen
@@ -4015,9 +4139,7 @@ export function App({ project: initialProject }: AppProps) {
       />
       <div
         className={
-          visibleLibraryPanelOpen
-            ? "app-workspace"
-            : "app-workspace library-collapsed"
+          leftDockOpen ? "app-workspace" : "app-workspace library-collapsed"
         }
         style={
           {
@@ -4068,26 +4190,87 @@ export function App({ project: initialProject }: AppProps) {
             }}
           />
         ) : null}
-        {leftPanelMode === "library" ? (
-          <ShapesPanel
-            styleProfileId={document.presentation.styleProfileId}
-            open={visibleLibraryPanelOpen}
-            onStartInsert={(launch) =>
-              editorCommands.execute({ id: "insert.start", launch })
-            }
-          />
-        ) : (
-          <ExamplesPanel
-            open={visibleLibraryPanelOpen}
-            onOpenExample={openLibraryExample}
-          />
-        )}
+        <div className="left-workspace-dock">
+          {navigatorPanelOpen ? (
+            <div
+              className="navigator-panel-slot"
+              style={{ height: `${navigatorHeight}px` }}
+            >
+              <ProjectNavigator
+                project={project}
+                activeDocumentId={document.id}
+                activePageId={activePageId}
+                onOpenPage={openPage}
+                onOpenCell={openCellFromNavigator}
+                onCreatePage={createPageFromNavigator}
+                onRenamePage={managePage}
+                onCreateCell={createCellFromNavigator}
+                onManageCells={() => setCellManagerOpen(true)}
+              />
+              <div
+                className="navigator-resize-handle"
+                role="separator"
+                aria-orientation="horizontal"
+                aria-label="Resize the Navigator panel"
+                aria-valuenow={navigatorHeight}
+                aria-valuemin={NAVIGATOR_HEIGHT_MIN}
+                aria-valuemax={NAVIGATOR_HEIGHT_MAX}
+                tabIndex={0}
+                onPointerDown={(event) => {
+                  event.preventDefault();
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  navigatorResizeOriginRef.current = {
+                    pointerY: event.clientY,
+                    height: navigatorHeight,
+                  };
+                }}
+                onPointerMove={(event) => {
+                  const origin = navigatorResizeOriginRef.current;
+                  if (!origin) return;
+                  setNavigatorHeight(
+                    origin.height + event.clientY - origin.pointerY,
+                  );
+                }}
+                onPointerUp={(event) => {
+                  navigatorResizeOriginRef.current = null;
+                  event.currentTarget.releasePointerCapture(event.pointerId);
+                }}
+                onKeyDown={(event) => {
+                  const step = event.shiftKey ? 32 : 8;
+                  if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    setNavigatorHeight(navigatorHeight - step);
+                  } else if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    setNavigatorHeight(navigatorHeight + step);
+                  }
+                }}
+              />
+            </div>
+          ) : null}
+          <div className="devices-panel-slot">
+            {leftPanelMode === "library" ? (
+              <ShapesPanel
+                styleProfileId={document.presentation.styleProfileId}
+                open={visibleLibraryPanelOpen}
+                onStartInsert={(launch) =>
+                  editorCommands.execute({ id: "insert.start", launch })
+                }
+              />
+            ) : (
+              <ExamplesPanel
+                open={visibleLibraryPanelOpen}
+                onOpenExample={openLibraryExample}
+              />
+            )}
+          </div>
+        </div>
         {visibleLibraryPanelOpen ? (
           <div
             className="library-resize-handle"
             role="separator"
             aria-orientation="vertical"
-            aria-label="Resize the Library panel"
+            aria-label="Resize the Devices panel"
             aria-valuenow={libraryWidth}
             aria-valuemin={LIBRARY_WIDTH_MIN}
             aria-valuemax={LIBRARY_WIDTH_MAX}

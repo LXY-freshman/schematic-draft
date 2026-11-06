@@ -19,6 +19,12 @@ export function upgradeSchema48To49WithReport(raw: Record<string, unknown>) {
   const { simulationSetups: oldSetups, ...circuit } = raw;
   const candidate = CircuitProjectSchema.safeParse({
     ...circuit,
+    pages:
+      Array.isArray(circuit.pages) && circuit.pages.length > 0
+        ? circuit.pages
+        : typeof circuit.topDocumentId === "string"
+          ? [circuit.topDocumentId]
+          : [],
     schemaVersion: CURRENT_PROJECT_SCHEMA_VERSION,
     simulationFolders: [],
   });

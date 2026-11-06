@@ -735,6 +735,7 @@ export function importCircuitIR(
     },
     structureRevision: 0,
     topDocumentId: topDocument.id,
+    pages: [topDocument.id],
     documents,
     externalSubcircuitDefinitions,
     simulationFolders: [],

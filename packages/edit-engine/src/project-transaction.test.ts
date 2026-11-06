@@ -72,6 +72,30 @@ function addCellPin(
 }
 
 describe("Project structural transaction", () => {
+  it("updates the top-level Page list and keeps the new top page valid", () => {
+    const project = createEmptyProject("pages-project", "Pages");
+    const page = createEmptyDocument("page-bias", "Bias");
+    const result = executeProjectTransaction(project, {
+      transactionId: "add-page",
+      projectId: project.id,
+      expectedStructureRevision: project.structureRevision,
+      actor: { kind: "human", id: "human-local" },
+      edits: [
+        { kind: "add_document", document: page },
+        { kind: "set_project_pages", pageIds: [page.id] },
+        { kind: "set_top_document", documentId: page.id },
+      ],
+    });
+
+    expect(result, result.ok ? "" : result.error.message).toMatchObject({
+      ok: true,
+    });
+    if (result.ok) {
+      expect(result.project.topDocumentId).toBe(page.id);
+      expect(result.project.pages).toEqual([page.id]);
+    }
+  });
+
   it("accepts a Gallery-sized nested document transaction within its bound", () => {
     const project = createEmptyProject("gallery-sized-project", "Gallery");
     const edits = Array.from({ length: 272 }, () => ({

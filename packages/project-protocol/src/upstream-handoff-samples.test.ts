@@ -155,18 +155,18 @@ describe("upstream handoff samples", () => {
         CURRENT_PROJECT_SCHEMA_VERSION,
       );
 
-      // Everything except the stamped version number is what the shell saves,
-      // which is what makes stamping exact: re-serializing the migrated Project
-      // reproduces the file byte for byte once the number is put back.
+      // Everything except the stamped version number and fields introduced by
+      // later schema migrations is what the shell saves. Pages were added in
+      // schema 61, so historical handoff samples intentionally do not carry
+      // that field.
       const saved = serializeProject(result.project);
       expect(parseProject(saved), sample.file).toEqual(result.project);
-      expect(
-        saved.replace(
-          `"schemaVersion": ${CURRENT_PROJECT_SCHEMA_VERSION}`,
-          `"schemaVersion": ${sample.schemaVersion}`,
-        ),
-        sample.file,
-      ).toBe(original);
+      const originalObject = JSON.parse(original) as Record<string, unknown>;
+      const savedObject = JSON.parse(saved) as Record<string, unknown>;
+      savedObject.schemaVersion = sample.schemaVersion;
+      if (sample.schemaVersion < CURRENT_PROJECT_SCHEMA_VERSION)
+        delete savedObject.pages;
+      expect(savedObject, sample.file).toEqual(originalObject);
     }
   });
 

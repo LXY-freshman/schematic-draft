@@ -201,17 +201,15 @@ export function DrawingToolbar({
       </ImmediatePanelButton>
       <ImmediatePanelButton
         testId="library-toggle"
-        label="Component library"
-        tooltip={
-          libraryPanelOpen ? "Hide component library" : "Show component library"
-        }
+        label="Devices"
+        tooltip={libraryPanelOpen ? "Hide devices" : "Show devices"}
         pressed={libraryOpen}
         controls="shapes-library-panel"
         disabled={leftPanelsDisabled}
         onClick={onToggleLibrary}
       >
         <ToolIcon name="library" />
-        <span>Library</span>
+        <span>Devices</span>
       </ImmediatePanelButton>
       <span className="draw-toolbar-divider" aria-hidden="true" />
       <button

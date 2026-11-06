@@ -63,6 +63,7 @@ export function createEmptyProject(
     },
     structureRevision: 0,
     topDocumentId: documentId,
+    pages: [documentId],
     documents: [createEmptyDocument(documentId, "dut")],
     externalSubcircuitDefinitions: [],
     simulationFolders: [],

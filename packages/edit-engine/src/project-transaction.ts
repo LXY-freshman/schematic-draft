@@ -55,6 +55,14 @@ export const ProjectStructureEditSchema = z.discriminatedUnion("kind", [
     name: z.string().min(1).max(128),
   }),
   z.strictObject({
+    kind: z.literal("set_project_pages"),
+    pageIds: z.array(z.string().min(1)).min(1).max(256),
+  }),
+  z.strictObject({
+    kind: z.literal("set_top_document"),
+    documentId: z.string().min(1),
+  }),
+  z.strictObject({
     kind: z.literal("upsert_external_subcircuit_definition"),
     definition: ExternalSubcircuitDefinitionSchema,
   }),
@@ -445,6 +453,52 @@ export function executeProjectTransaction(
           changedDocumentIds.add(parent.id);
         }
       }
+      structuralChange = true;
+      continue;
+    }
+    if (edit.kind === "set_project_pages") {
+      const pageIds = new Set(edit.pageIds);
+      if (pageIds.size !== edit.pageIds.length) {
+        return rejectProjectTransaction(
+          project,
+          "EDIT_PRECONDITION",
+          "Project pages must be unique",
+        );
+      }
+      if (
+        edit.pageIds.some(
+          (id) => !candidate.documents.some((doc) => doc.id === id),
+        )
+      ) {
+        return rejectProjectTransaction(
+          project,
+          "OBJECT_NOT_FOUND",
+          "Project page references an unknown Document",
+        );
+      }
+      if (JSON.stringify(candidate.pages) === JSON.stringify(edit.pageIds))
+        continue;
+      candidate.pages = [...edit.pageIds];
+      structuralChange = true;
+      continue;
+    }
+    if (edit.kind === "set_top_document") {
+      if (!candidate.documents.some((doc) => doc.id === edit.documentId)) {
+        return rejectProjectTransaction(
+          project,
+          "OBJECT_NOT_FOUND",
+          `Document does not exist: ${edit.documentId}`,
+        );
+      }
+      if (!candidate.pages.includes(edit.documentId)) {
+        return rejectProjectTransaction(
+          project,
+          "EDIT_PRECONDITION",
+          "The top Document must be one of the Project pages",
+        );
+      }
+      if (candidate.topDocumentId === edit.documentId) continue;
+      candidate.topDocumentId = edit.documentId;
       structuralChange = true;
       continue;
     }

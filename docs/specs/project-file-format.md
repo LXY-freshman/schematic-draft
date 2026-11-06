@@ -2,7 +2,7 @@
 
 Status: `accepted`
 
-Project schema: `60`
+Project schema: `61`
 
 Primary owners: `packages/model` (current shape) and
 `packages/project-protocol` (file boundary)
@@ -14,9 +14,9 @@ portable interchange name `.icproj.json` — what the browser build downloads an
 what this repository's fixtures and examples use — is the same bytes and opens
 the same way, as do `.icproj` (what earlier builds saved) and a plain `.json`
 file. Nothing in the format depends on the
-name. The current-only model validates schema 60. The public `parseProject`
-boundary accepts schemas 24 through 60, runs the explicit contiguous upgrade
-chain, and returns only the current shape. Serialization writes only schema 60.
+name. The current-only model validates schema 61. The public `parseProject`
+boundary accepts schemas 24 through 61, runs the explicit contiguous upgrade
+chain, and returns only the current shape. Serialization writes only schema 61.
 Versions outside that range are rejected.
 
 [The loader](../../packages/project-protocol/src/load.ts) and its adjacent
@@ -66,6 +66,10 @@ an unsolicited bulk conversion of other files or recovery data.
   independent from emitted netlist parameters.
 - Hierarchy is an acyclic graph of ordinary Instances whose typed subcircuit
   bindings resolve to child Documents; orphan Cell definitions are allowed.
+- `Project.pages` is the ordered list of top-level schematic Document IDs shown
+  as user Pages. Every page is also a Document and may contain ordinary
+  components, Routes, and hierarchical Cell Instances. Documents omitted from
+  this list remain reusable Cells and do not appear in the Page tab strip.
 - Canvas `port` and `port-filled` objects are Cell Pin marker Instances with
   terminal `P`. A `vdd-port` Instance may use the same formal-terminal protocol
   or, mutually exclusively, own a Global VDD name claim. Their connectivity is
@@ -136,7 +140,7 @@ an unsolicited bulk conversion of other files or recovery data.
 
 ```text
 import text -> parse JSON -> require Project schema 24 through 60
--> converge to schema 60 -> strict schema-60 validation -> install unbound
+-> converge to schema 61 -> strict schema-61 validation -> install unbound
 save -> strict validation -> canonical key ordering -> bytes handed to the shell
 ```
 
@@ -160,7 +164,7 @@ recovery remain exact.
 Canonical serialization ends with one newline and is byte-stable across
 serialize/parse/serialize. The current corpus is listed in
 `fixtures/projects/compatibility-corpus.json`; its `current` entries must all be
-already canonical Project schema 60. Explicit `migrated` witnesses retain their
+already canonical Project schema 61. Explicit `migrated` witnesses retain their
 source bytes and declared source version; loading and saving must produce a
 byte-stable current Project. The rejected corpus names expected validation
 failures. These are test inventory categories, not new Project fields.

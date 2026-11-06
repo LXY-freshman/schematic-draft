@@ -52,6 +52,7 @@ import { upgradeSchema56To57 } from "./transforms/power-rail-terminals.js";
 import { upgradeSchema57To58 } from "./transforms/route-line-jump.js";
 import { upgradeSchema58To59 } from "./transforms/per-object-stroke-scale.js";
 import { upgradeSchema59To60 } from "./transforms/line-jump-radius-scale.js";
+import { upgradeSchema60To61 } from "./transforms/pages.js";
 
 /**
  * One upgrade step per historical version, oldest first: entry N carries a
@@ -98,6 +99,7 @@ const UPGRADE_CHAIN: ReadonlyArray<
   upgradeSchema57To58,
   upgradeSchema58To59,
   upgradeSchema59To60,
+  upgradeSchema60To61,
 ];
 
 function isRecord(value: unknown): value is Record<string, unknown> {

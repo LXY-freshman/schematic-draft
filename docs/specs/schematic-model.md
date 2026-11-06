@@ -4,8 +4,9 @@ Status: `accepted`
 
 Primary owner: `packages/model`
 
-The Project contains Documents; each Document owns revisioned electrical,
-geometric, and presentation facts. The current model is strict schema 60 and has
+The Project contains ordered top-level Pages and reusable Documents; each
+Document owns revisioned electrical,
+geometric, and presentation facts. The current model is strict schema 61 and has
 no compatibility shape.
 
 ## Coordinate domains

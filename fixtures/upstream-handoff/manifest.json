@@ -1,6 +1,6 @@
 {
   "bundle": "schematic-draft-upstream-handoff",
-  "currentSchemaVersion": 60,
+  "currentSchemaVersion": 61,
   "upstreamIssue": "https://github.com/cascode-ai/analog-canvas/issues/1003",
   "upstreamReaderAsRead": {
     "repository": "cascode-ai/analog-canvas",

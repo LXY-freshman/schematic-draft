@@ -31,6 +31,7 @@ export function createRoutingDemoProject(): CircuitProject {
     },
     structureRevision: 0,
     topDocumentId: "document-routing",
+    pages: ["document-routing"],
     documents: [
       {
         id: "document-routing",

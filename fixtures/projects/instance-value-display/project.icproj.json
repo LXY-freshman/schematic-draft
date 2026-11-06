@@ -1075,7 +1075,10 @@
   "externalSubcircuitDefinitions": [],
   "id": "instance-value-display",
   "name": "Instance Value Display",
-  "schemaVersion": 60,
+  "pages": [
+    "document-main"
+  ],
+  "schemaVersion": 61,
   "simulationFolders": [],
   "source": {
     "dialect": "none",

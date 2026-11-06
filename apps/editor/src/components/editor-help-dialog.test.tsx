@@ -74,7 +74,7 @@ describe("EditorHelpDialog", () => {
       "Save As…</strong> asks for a new location",
       "File / Refresh app</strong> when",
       "tool from <strong>Draw</strong>",
-      "the left <strong>Library</strong>",
+      "the left <strong>Devices</strong>",
       "Wire (or <kbd>W</kbd>)",
       "Delete</kbd> or <kbd>Backspace</kbd>",
       "places it and <kbd>Esc</kbd>",

@@ -57,13 +57,18 @@ is defined.
 
 ## Edit and connect
 
-- Open **Library** to choose a categorized built-in symbol by its inline
+- Open **Devices** to choose a categorized built-in symbol by its inline
   preview, or press `I` (**Edit / Insert component…**) to search the full
   library, then click the canvas to place it. The
   **Placement Tray** keeps imported or returned Instances without deleting
   their netlist facts: drag one to the canvas, select **Place…** for a cursor
   placement, or use **Place all** for a deterministic starter grid. **Return
   to tray** is reversible through Undo and is distinct from permanent Delete.
+- The left workspace opens with **Navigator** above **Devices**. Navigator lists
+  the Project's Pages and reusable Cells; Devices is the renamed component
+  Library. Drag the divider to resize the two panels, close either one, or use
+  **View → Restore Default Layout**. Page tabs above the canvas provide a quick
+  switch for many Pages; **All Pages** includes search, duplicate, and delete.
 - **Transistors** also holds three power switches: **E-GaN** and **D-GaN**, the
   normally-off and normally-on GaN HEMTs, drawn with D/G/S and no body lead
   because a GaN HEMT has no body diode; and **IGBT**, drawn with C/G/E. They

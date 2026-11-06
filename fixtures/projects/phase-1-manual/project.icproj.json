@@ -58,7 +58,10 @@
   "externalSubcircuitDefinitions": [],
   "id": "project-phase-1-manual",
   "name": "Phase 1 Manual Editor",
-  "schemaVersion": 60,
+  "pages": [
+    "document-main"
+  ],
+  "schemaVersion": 61,
   "simulationFolders": [],
   "source": {
     "dialect": "none",

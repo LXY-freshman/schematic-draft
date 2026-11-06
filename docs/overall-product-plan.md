@@ -27,7 +27,7 @@ not a second source of circuit facts.
 | Concern                                      | Authority                                                                        |
 | -------------------------------------------- | -------------------------------------------------------------------------------- |
 | Circuit facts                                | Current Project schema in `@icm/model`                                           |
-| The saved Project                            | The `.icproj.json` file on disk that the File menu names                          |
+| The saved Project                            | The `.icproj.json` file on disk that the File menu names                         |
 | Portable file compatibility                  | Parse/upgrade/serialize boundary in `@icm/project-protocol`                      |
 | Device semantics and parameters              | Component definition `electrical` section, projected into `@icm/devices`         |
 | Project mutations                            | `@icm/edit-engine` transactions                                                  |
@@ -79,7 +79,7 @@ to the system browser rather than followed in-app.
   explicit cut partitions physical connectivity.
 - Cell Pins are ordered hierarchy interfaces. Visual variants never delete
   electrical terminal semantics or invent MOS bulk connections.
-- Canonical Project content is schema-60, governed by the
+- Canonical Project content is schema-61, governed by the
   [file-format contract](specs/project-file-format.md). Saving to a file and
   keeping a browser recovery copy are distinct operations with distinct
   lifetimes.

@@ -33,6 +33,8 @@ export function useEditorPanels(options: UseEditorPanelsOptions) {
       return true;
     }
   });
+  const [navigatorPanelOpen, setNavigatorPanelOpen] = useState(true);
+  const [pageTabsOpen, setPageTabsOpen] = useState(true);
   const [libraryWidth, setLibraryWidthState] = useState(() => {
     if (typeof window === "undefined") return LIBRARY_WIDTH_DEFAULT;
     try {
@@ -171,6 +173,8 @@ export function useEditorPanels(options: UseEditorPanelsOptions) {
     helpOpen,
     leftPanelMode,
     libraryPanelOpen,
+    navigatorPanelOpen,
+    pageTabsOpen,
     libraryWidth,
     searchOpen,
     searchQuery,
@@ -183,6 +187,8 @@ export function useEditorPanels(options: UseEditorPanelsOptions) {
     setHelpOpen,
     setLeftPanelMode,
     setLibraryPanelOpen,
+    setNavigatorPanelOpen,
+    setPageTabsOpen,
     setLibraryWidth,
     setSearchOpen,
     setSearchQuery,

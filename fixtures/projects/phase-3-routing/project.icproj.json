@@ -170,7 +170,10 @@
   "externalSubcircuitDefinitions": [],
   "id": "project-routing",
   "name": "Phase 3 Routing Demo",
-  "schemaVersion": 60,
+  "pages": [
+    "document-routing"
+  ],
+  "schemaVersion": 61,
   "simulationFolders": [],
   "source": {
     "dialect": "none",

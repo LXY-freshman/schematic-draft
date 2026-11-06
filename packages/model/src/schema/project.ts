@@ -37,6 +37,8 @@ export const CircuitProjectSchema = z
     symbolLibrary: SymbolLibraryLockSchema,
     structureRevision: z.number().int().nonnegative(),
     topDocumentId: StableIdSchema,
+    /** Top-level schematic pages. Every page is also a persisted Document. */
+    pages: z.array(StableIdSchema).min(1).max(256),
     documents: z.array(SchematicDocumentSchema).min(1),
     externalSubcircuitDefinitions: z
       .array(ExternalSubcircuitDefinitionSchema)
@@ -61,6 +63,31 @@ export const CircuitProjectSchema = z
       cellNames.add(name);
     }
     reportDuplicateIds(project.documents, "documents", context);
+    const pageIds = new Set<string>();
+    for (const [pageIndex, pageId] of project.pages.entries()) {
+      if (pageIds.has(pageId)) {
+        context.addIssue({
+          code: "custom",
+          message: `Duplicate page document: ${pageId}`,
+          path: ["pages", pageIndex],
+        });
+      }
+      pageIds.add(pageId);
+      if (!project.documents.some((document) => document.id === pageId)) {
+        context.addIssue({
+          code: "custom",
+          message: `Unknown page document: ${pageId}`,
+          path: ["pages", pageIndex],
+        });
+      }
+    }
+    if (!pageIds.has(project.topDocumentId)) {
+      context.addIssue({
+        code: "custom",
+        message: "The top Document must be one of the Project pages",
+        path: ["topDocumentId"],
+      });
+    }
     reportDuplicateIds(project.simulationFolders, "simulationFolders", context);
     const simulationFolderNames = new Set<string>();
     for (const [folderIndex, folder] of project.simulationFolders.entries()) {

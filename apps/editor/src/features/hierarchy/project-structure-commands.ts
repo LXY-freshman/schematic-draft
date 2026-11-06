@@ -78,6 +78,69 @@ export function createProjectStructureCommands({
     }
   };
 
+  const createPage = (inputName: string): string | null => {
+    const name = inputName.trim();
+    if (!name) return null;
+    const page = createEmptyDocument(createDocumentId(), name);
+    page.netlist!.name = name;
+    page.presentation = structuredClone(activeDocument.presentation);
+    const committed = commitStructure(
+      "create-page",
+      [
+        ...planCreateCell(page),
+        { kind: "set_project_pages", pageIds: [...project.pages, page.id] },
+      ],
+      page.id,
+    );
+    if (!committed) return null;
+    setStatus(`Created Page ${name}`);
+    return page.id;
+  };
+
+  const duplicatePage = (pageId: string): string | null => {
+    const source = project.documents.find(
+      (candidate) => candidate.id === pageId,
+    );
+    if (!source || !project.pages.includes(pageId)) return null;
+    const id = createDocumentId();
+    const name = `${source.name} Copy`;
+    const page = structuredClone(source);
+    page.id = id;
+    page.name = name;
+    if (page.netlist) page.netlist.name = name;
+    page.revision = 0;
+    const committed = commitStructure(
+      "duplicate-page",
+      [
+        { kind: "add_document", document: page },
+        { kind: "set_project_pages", pageIds: [...project.pages, id] },
+      ],
+      id,
+    );
+    if (!committed) return null;
+    setStatus(`Duplicated Page ${source.name}`);
+    return id;
+  };
+
+  const deletePage = (pageId: string): boolean => {
+    if (!project.pages.includes(pageId) || project.pages.length <= 1) {
+      setStatus("A Project must keep at least one Page");
+      return false;
+    }
+    const nextPages = project.pages.filter((candidate) => candidate !== pageId);
+    const edits: ProjectStructureEdit[] = [];
+    if (project.topDocumentId === pageId) {
+      edits.push({ kind: "set_top_document", documentId: nextPages[0]! });
+    }
+    edits.push(
+      { kind: "set_project_pages", pageIds: nextPages },
+      { kind: "remove_document", documentId: pageId },
+    );
+    const committed = commitStructure("delete-page", edits, nextPages[0]);
+    if (committed) setStatus("Deleted Page");
+    return committed;
+  };
+
   const renameCell = (documentId: string, inputName: string): void => {
     const target = project.documents.find(
       (candidate) => candidate.id === documentId,
@@ -92,6 +155,10 @@ export function createProjectStructureCommands({
   };
 
   const deleteCell = (documentId: string): boolean => {
+    if (project.pages.includes(documentId)) {
+      setStatus("Use Page controls to delete a top-level Page");
+      return false;
+    }
     const target = project.documents.find(
       (candidate) => candidate.id === documentId,
     );
@@ -449,6 +516,9 @@ export function createProjectStructureCommands({
 
   return {
     createCell,
+    createPage,
+    duplicatePage,
+    deletePage,
     renameCell,
     deleteCell,
     updateCellPinDirection,

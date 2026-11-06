@@ -32,7 +32,10 @@
   "externalSubcircuitDefinitions": [],
   "id": "project-minimal",
   "name": "Minimal Project",
-  "schemaVersion": 60,
+  "pages": [
+    "document-main"
+  ],
+  "schemaVersion": 61,
   "simulationFolders": [],
   "source": {
     "dialect": "none",

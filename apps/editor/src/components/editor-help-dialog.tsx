@@ -138,7 +138,7 @@ export function EditorHelpDialog({
               Select a symbol in the left Library, or a drawing tool from{" "}
               <strong>Draw</strong>, then click the canvas to place or draw. On
               compact screens, Library starts folded; use the left{" "}
-              <strong>Library</strong> button to open its single-column list.
+              <strong>Devices</strong> button to open its single-column list.
               Selecting an object opens Properties on the right; it overlays the
               canvas and closes Library while compact. Choose Wire (or{" "}
               <kbd>W</kbd>), click a terminal to start, click to add bends, then

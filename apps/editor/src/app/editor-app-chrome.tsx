@@ -61,6 +61,15 @@ export interface EditorAppChromeProps {
   helpButtonRef: RefObject<HTMLButtonElement | null>;
   helpOpen: boolean;
   onOpenHelp: () => void;
+  viewControls: {
+    navigatorOpen: boolean;
+    devicesOpen: boolean;
+    pageTabsOpen: boolean;
+    onToggleNavigator(): void;
+    onToggleDevices(): void;
+    onTogglePageTabs(): void;
+    onRestoreDefaultLayout(): void;
+  };
   drawingToolbar: ComponentProps<typeof DrawingToolbar>;
   hierarchyToolbar: ComponentProps<typeof HierarchyToolbar>;
   telemetry: ComponentProps<typeof EditorTestTelemetry>;
@@ -104,6 +113,7 @@ export function EditorAppChrome({
   helpButtonRef,
   helpOpen,
   onOpenHelp,
+  viewControls,
   drawingToolbar,
   hierarchyToolbar,
   telemetry,
@@ -274,6 +284,27 @@ export function EditorAppChrome({
                     ))}
                   </>
                 ) : null}
+              </div>
+            </details>
+            <details className="command-menu" name="editor-command-menu">
+              <summary>View</summary>
+              <div className="command-popover">
+                <button type="button" onClick={viewControls.onToggleNavigator}>
+                  {viewControls.navigatorOpen ? "Hide" : "Show"} Navigator
+                </button>
+                <button type="button" onClick={viewControls.onToggleDevices}>
+                  {viewControls.devicesOpen ? "Hide" : "Show"} Devices
+                </button>
+                <button type="button" onClick={viewControls.onTogglePageTabs}>
+                  {viewControls.pageTabsOpen ? "Hide" : "Show"} Page Tabs
+                </button>
+                <span className="command-group-label">Layout</span>
+                <button
+                  type="button"
+                  onClick={viewControls.onRestoreDefaultLayout}
+                >
+                  Restore Default Layout
+                </button>
               </div>
             </details>
             <div className="netlist-copy-group">

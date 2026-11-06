@@ -1,8 +1,18 @@
 # Schematic hierarchy
 
-Schematic Draft treats every Project Document as one reusable schematic Cell.
-The top Cell is the export root; other Cells may be instantiated any number of
-times or kept unreferenced while they are being authored.
+## Pages and Cells
+
+The project workspace contains top-level **Pages** and reusable **Cells**.
+Pages are independent circuit sheets such as `Main`, `Bias`, or `Testbench`;
+they may contain ordinary devices and wires directly, and may also place Cell
+instances. Cells are reusable circuit definitions and remain available from the
+Navigator without appearing in the Page tab strip. The Page tabs and Navigator
+are two views over the same project structure, so switching a Page never
+changes the Cell hierarchy.
+
+Schematic Draft stores Pages and reusable Cell definitions in one Document
+collection. The top Page is the default export root; Cells may be instantiated
+any number of times or kept unreferenced while they are being authored.
 
 Use **Manage Cells…** in **Edit** or the hierarchy row to manage the Project's definitions in one place. It shows each
 Cell's projected Port and caller counts, opens or renames a definition, and lists
@@ -104,7 +114,7 @@ definition. Clear Drawing, Reset Cell Placement, and Reset Cell Body retain
 their distinct scopes, show an exact impact preview, and remain undoable.
 
 Hierarchy presentation is saved as definition-level size and pin-placement
-intent in current Project schema 60. Schema-24 through schema-59 projects open
+intent in current Project schema 61. Schema-24 through schema-60 projects open
 through the chained upgrade; schema-23 and older files remain unsupported. The
 block uses a closed polygon body and the shared Razavi rich-text renderer for
 pin and Cell names; it is compatible with that visual grammar rather than a

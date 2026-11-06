@@ -214,12 +214,16 @@ describe("editor shell", () => {
     expect(markup).not.toContain('data-testid="shapes-insert"');
     expect(markup).toContain('data-testid="library-toggle"');
     expect(markup).toContain('data-testid="shapes-library-panel"');
+    expect(markup).toContain('aria-label="Project Navigator"');
+    expect(markup).toContain('aria-label="Pages"');
+    expect(markup).toContain(">Navigator</span>");
+    expect(markup).toContain(">View</summary>");
     expect(markup).toContain('data-testid="examples-toggle"');
     expect(markup).not.toContain('data-testid="shapes-fold-examples"');
     expect(markup).not.toContain("Common-Source Amplifier");
     expect(markup).not.toContain("Two-Stage Op Amp");
     expect(markup).toContain('data-open="true"');
-    expect(markup).toContain(">Library</span>");
+    expect(markup).toContain(">Devices</span>");
     expect(markup).toContain('class="app-statusbar"');
     expect(markup).toContain("Insert component… (I)");
     expect(markup).not.toContain('data-testid="draw-tool-insert"');
