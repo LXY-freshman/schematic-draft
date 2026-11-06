@@ -131,11 +131,13 @@ is defined.
   only; the device and its pins are the same either way. Components expose no
   background
   or fill color; those belong only to drawable shapes that can contain paint.
-  A MOSFET also exposes **Bulk terminal**, which draws its body lead and turns
-  the three-terminal symbol into the four-terminal one. B is a real pin in both
-  drawings — the three-terminal symbol only hides the lead — so the netlist and
-  anything already wired to the body are unchanged; the wire simply re-lands on
-  the side of the channel instead of the back of the symbol.
+  A MOSFET shows **Bulk terminal** alongside **Value** in **Display**. It draws
+  the body lead and turns the three-terminal symbol into the four-terminal one.
+  An explicit Body connection enables it automatically, and the lead follows
+  that connection's line style. B is a real pin in both drawings — the
+  three-terminal symbol only hides the lead — so the netlist and anything
+  already wired to the body are unchanged; the wire simply re-lands on the side
+  of the channel instead of the back of the symbol.
   Differential-input blocks expose **Swap inputs**; fully differential
   amplifiers also expose **Swap outputs**. They exchange the +/− positions
   independently, connections follow their named pins, and internal marks stay

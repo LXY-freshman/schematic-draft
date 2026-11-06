@@ -9,7 +9,10 @@ import {
 import { replaceProjectDocument } from "../document/editor-session";
 import type { CircuitProject, SchematicDocument } from "@icm/model";
 import { builtInSymbols, createProjectSymbolResolver } from "@icm/symbols";
-import { defaultRazaviSymbolVariantId } from "./razavi-symbol-variants";
+import {
+  defaultRazaviSymbolVariantId,
+  FOUR_TERMINAL_VARIANT_ID,
+} from "./razavi-symbol-variants";
 
 export {
   defaultRazaviSymbolVariantId,
@@ -58,9 +61,30 @@ export function razaviManualBulkConnectionEdits(
       );
     })
     .map((instance) => instance.id);
-  return instanceIds.length > 0
-    ? [{ kind: "reconcile_mos_bulk", instanceIds }]
-    : [];
+  const visibilityEdits = document.instances.flatMap((instance) => {
+    if (
+      !hasExplicitMosBulkRoute(document, instance.id) ||
+      !mosBulkShouldBeVisible(document, instance.id) ||
+      instance.symbolVariantId === FOUR_TERMINAL_VARIANT_ID
+    ) {
+      return [];
+    }
+    if (!defaultRazaviSymbolVariantId(instance.symbolId)) return [];
+    return [
+      {
+        kind: "set_instance_symbol" as const,
+        instanceId: instance.id,
+        symbolId: instance.symbolId,
+        symbolVariantId: FOUR_TERMINAL_VARIANT_ID,
+      },
+    ];
+  });
+  return [
+    ...(instanceIds.length > 0
+      ? [{ kind: "reconcile_mos_bulk" as const, instanceIds }]
+      : []),
+    ...visibilityEdits,
+  ];
 }
 
 /**
@@ -122,7 +146,9 @@ export function razaviMosPresentationEdits(
   document: SchematicDocument,
 ): SchematicEdit[] {
   return document.instances.flatMap((instance) => {
-    const symbolVariantId = defaultRazaviSymbolVariantId(instance.symbolId);
+    const symbolVariantId = hasExplicitMosBulkRoute(document, instance.id)
+      ? FOUR_TERMINAL_VARIANT_ID
+      : defaultRazaviSymbolVariantId(instance.symbolId);
     if (!symbolVariantId || instance.symbolVariantId === symbolVariantId) {
       return [];
     }

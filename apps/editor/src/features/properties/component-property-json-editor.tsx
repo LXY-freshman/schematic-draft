@@ -299,7 +299,7 @@ function jsonDecorations(state: EditorState, read: () => Props): DecorationSet {
   for (const field of [
     { path: "display.visualAnnotation", label: "visual annotation" },
     { path: "display.value", label: "value" },
-    { path: "appearance.bulkTerminal", label: "bulk terminal" },
+    { path: "display.bulkTerminal", label: "bulk terminal" },
     { path: "appearance.inputPolarity", label: "input polarity" },
     { path: "appearance.inputsSwapped", label: "inputs" },
     { path: "appearance.outputsSwapped", label: "outputs" },

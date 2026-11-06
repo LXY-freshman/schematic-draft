@@ -1,4 +1,8 @@
-import { createEmptyDocument, createEmptyProject } from "@icm/model";
+import {
+  createEmptyDocument,
+  createEmptyProject,
+  createRoutePath,
+} from "@icm/model";
 import { validateLogicalNetContract } from "@icm/derived";
 import { describe, expect, it } from "vitest";
 
@@ -17,6 +21,42 @@ function manualMos(id: string, symbolId: "nmos" | "pmos") {
 }
 
 describe("Razavi hidden bulk policy", () => {
+  it("shows an existing explicit Body route at the Project entry boundary", () => {
+    const project = createEmptyProject("project-visible-bulk", "Visible bulk");
+    const document = project.documents[0]!;
+    document.instances.push({
+      ...manualMos("M1", "nmos"),
+      placement: { position: { x: 0, y: 0 }, rotation: 0, mirror: "none" },
+    });
+    document.nets.push({
+      id: "net-body",
+      terminals: [{ instanceId: "M1", pinName: "B" }],
+    });
+    document.junctions.push({
+      id: "body-anchor",
+      netId: "net-body",
+      position: { x: 40, y: 0 },
+      role: "route-anchor",
+    });
+    document.routes.push(
+      createRoutePath({
+        id: "body-route",
+        netId: "net-body",
+        start: { kind: "terminal", instanceId: "M1", pinName: "B" },
+        end: { kind: "junction", junctionId: "body-anchor" },
+        bends: [],
+        modes: ["manual"],
+        presentation: "bulk-dashed",
+      }),
+    );
+
+    const prepared = materializeRazaviProjectBulkConnections(project);
+
+    expect(prepared.project.documents[0]!.instances[0]!.symbolVariantId).toBe(
+      "four-terminal",
+    );
+  });
+
   it("materializes a configured entry-boundary default without mutating the supplied Project", () => {
     const project = createEmptyProject("project-entry", "Entry");
     const document = project.documents[0]!;

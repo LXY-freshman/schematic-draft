@@ -2114,6 +2114,7 @@ test("keeps DMOS bulk hidden until drawing an explicit bulk route", async ({
     "bulk-dashed",
   );
   await expect(bulkRoute).toHaveAttribute("stroke", "#a2142f");
+  await expect(page.getByTestId("terminal-M1-B")).toBeVisible();
 
   await page
     .getByTestId("schematic-canvas")

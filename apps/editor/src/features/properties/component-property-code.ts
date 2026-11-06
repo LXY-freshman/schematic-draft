@@ -36,6 +36,7 @@ export interface ComponentPropertyPlacementCode {
 export interface ComponentPropertyDisplayCode {
   visualAnnotation?: boolean;
   value?: boolean;
+  bulkTerminal?: boolean;
   parameters?: Record<string, boolean>;
 }
 
@@ -52,8 +53,6 @@ export interface ComponentPropertyCodeValue extends ComponentPropertyDetailsValu
     color: ComponentPropertyColor;
     /** Multiplier over the profile stroke; 1 is the weight with no override. */
     strokeScale: number;
-    /** Draw the MOS bulk lead; absent for a component with no bulk. */
-    bulkTerminal?: boolean;
     internalMark?: string;
     inputPolarity?: boolean;
     inputsSwapped?: boolean;
@@ -63,6 +62,8 @@ export interface ComponentPropertyCodeValue extends ComponentPropertyDetailsValu
 
 export interface ComponentPropertyCodeContext {
   instance: Instance;
+  /** Explicit Body routing keeps the four-terminal artwork visible. */
+  bulkTerminalLocked?: boolean;
   /** Null when this component has no independently editable instance label. */
   displayName?: string | null;
   referenceVisible: boolean | null;
@@ -175,6 +176,8 @@ function parseDisplay(
   const supported = new Set<string>();
   if (context.referenceVisible !== null) supported.add("visualAnnotation");
   if (context.valueVisible !== null) supported.add("value");
+  if (componentBulkTerminalShown(context.instance) !== undefined)
+    supported.add("bulkTerminal");
   const parameters = magneticDisplayParameters(context.instance.symbolId);
   if (parameters.length) supported.add("parameters");
   if (supported.size === 0) {
@@ -211,7 +214,14 @@ function parseDisplay(
     if (typeof value[key] !== "boolean") {
       throw new Error(`display.${key} must be true or false`);
     }
-    display[key as "visualAnnotation" | "value"] = value[key] as boolean;
+    if (key === "bulkTerminal" && context.bulkTerminalLocked && !value[key]) {
+      throw new Error(
+        "display.bulkTerminal cannot be hidden while the Body is connected",
+      );
+    }
+    display[key as "visualAnnotation" | "value" | "bulkTerminal"] = value[
+      key
+    ] as boolean;
   }
   return display;
 }
@@ -223,7 +233,6 @@ function parseAppearance(
   const internalMark = componentInternalMark(context.instance);
   const inputPolarity = componentInputPolarity(context.instance.symbolId);
   const booleanStates = {
-    bulkTerminal: componentBulkTerminalShown(context.instance),
     inputPolarity,
     inputsSwapped: componentInputsSwapped(context.instance.symbolId),
     outputsSwapped: componentOutputsSwapped(context.instance.symbolId),
@@ -289,6 +298,8 @@ export function componentPropertyCodeValue(
     display.visualAnnotation = context.referenceVisible;
   }
   if (context.valueVisible !== null) display.value = context.valueVisible;
+  if (bulkTerminal !== undefined)
+    display.bulkTerminal = context.bulkTerminalLocked || bulkTerminal;
   const parameters = magneticDisplayParameters(instance.symbolId);
   if (parameters.length)
     display.parameters = Object.fromEntries(
@@ -322,7 +333,6 @@ export function componentPropertyCodeValue(
     appearance: {
       color: formattedColor(instance.styleOverride?.foreground),
       strokeScale: instance.styleOverride?.strokeScale ?? 1,
-      ...(bulkTerminal !== undefined ? { bulkTerminal } : {}),
       ...(internalMark !== undefined ? { internalMark } : {}),
       ...(inputPolarity !== undefined ? { inputPolarity } : {}),
       ...(inputsSwapped !== undefined ? { inputsSwapped } : {}),
@@ -354,9 +364,6 @@ export function serializeComponentPropertyCode(
         color:
           appearance.color === "auto" ? "auto" : colorToRgb(appearance.color),
         strokeScale: appearance.strokeScale,
-        ...(appearance.bulkTerminal !== undefined
-          ? { bulkTerminal: appearance.bulkTerminal }
-          : {}),
         ...(appearance.internalMark !== undefined
           ? { internalMark: appearance.internalMark }
           : {}),
@@ -519,12 +526,15 @@ export function defaultComponentPropertyCode(
   const value = componentPropertyCodeValue(context);
   if (value.placement)
     value.placement = { ...value.placement, rotation: 0, mirror: "none" };
+  if (value.display?.bulkTerminal !== undefined) {
+    value.display = {
+      ...value.display,
+      bulkTerminal: context.bulkTerminalLocked ? true : false,
+    };
+  }
   value.appearance = {
     color: "auto",
     strokeScale: 1,
-    ...(value.appearance.bulkTerminal !== undefined
-      ? { bulkTerminal: false }
-      : {}),
     ...(value.appearance.internalMark !== undefined
       ? { internalMark: NO_INTERNAL_MARK }
       : {}),

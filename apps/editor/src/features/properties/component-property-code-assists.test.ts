@@ -110,9 +110,9 @@ describe("Canvas property assistance", () => {
       "appearance",
       "appearance.color",
       "appearance.strokeScale",
-      "appearance.bulkTerminal",
       "display.visualAnnotation",
       "display.value",
+      "display.bulkTerminal",
     ]);
     const changed = apply(
       source,

@@ -108,12 +108,13 @@ export function planComponentPropertyCodeEdits(
     nextSymbolId =
       symbolForOutputsSwapped(nextSymbolId, value.appearance.outputsSwapped) ??
       nextSymbolId;
-  // The bulk switch changes which drawing of one Symbol is instantiated, so it
-  // rides on the same edit rather than opening a second path to the variant.
+  // The Display bulk switch changes which drawing of one Symbol is instantiated,
+  // so it rides on the same edit rather than opening a second path to the
+  // variant.
   const nextVariantId =
-    value.appearance.bulkTerminal === undefined
+    value.display?.bulkTerminal === undefined
       ? undefined
-      : variantForBulkTerminal(nextSymbolId, value.appearance.bulkTerminal);
+      : variantForBulkTerminal(nextSymbolId, value.display.bulkTerminal);
   if (
     nextSymbolId !== instance.symbolId ||
     (nextVariantId !== undefined && nextVariantId !== instance.symbolVariantId)

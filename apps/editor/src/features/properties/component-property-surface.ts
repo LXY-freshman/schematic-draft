@@ -16,6 +16,7 @@ type Instance = SchematicDocument["instances"][number];
  */
 export interface ComponentPropertySurfaceProps {
   instance: Instance;
+  bulkTerminalLocked?: boolean;
   displayName?: string | null;
   revision: number;
   referenceVisible: boolean | null;
@@ -33,6 +34,7 @@ export interface ComponentPropertySurfaceProps {
 /** Field availability is value presence; both surfaces must derive it once. */
 export function useComponentPropertyCodeContext({
   instance,
+  bulkTerminalLocked,
   displayName,
   referenceVisible,
   valueVisible,
@@ -44,6 +46,7 @@ export function useComponentPropertyCodeContext({
   return useMemo<ComponentPropertyCodeContext>(
     () => ({
       instance,
+      ...(bulkTerminalLocked !== undefined ? { bulkTerminalLocked } : {}),
       ...(displayName !== undefined ? { displayName } : {}),
       referenceVisible,
       valueVisible,
@@ -54,6 +57,7 @@ export function useComponentPropertyCodeContext({
     }),
     [
       instance,
+      bulkTerminalLocked,
       displayName,
       referenceVisible,
       valueVisible,

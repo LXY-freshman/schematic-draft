@@ -4434,6 +4434,7 @@ export function App({ project: initialProject }: AppProps) {
                   ? {
                       code: {
                         instance: selectedInstance,
+                        bulkTerminalLocked: Boolean(selectedHiddenBulkNet),
                         displayName: selectedDisplayName,
                         defaultForeground: styleProfile.foreground,
                         revision: document.revision,

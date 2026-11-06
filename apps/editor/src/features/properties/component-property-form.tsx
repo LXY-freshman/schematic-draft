@@ -106,6 +106,7 @@ export function ComponentPropertyForm(props: ComponentPropertyFormProps) {
   } = props;
   const {
     instance,
+    bulkTerminalLocked = false,
     revision,
     defaultForeground = "#000000",
     details,
@@ -187,6 +188,7 @@ export function ComponentPropertyForm(props: ComponentPropertyFormProps) {
   const displayAvailable =
     value.display?.visualAnnotation !== undefined ||
     value.display?.value !== undefined ||
+    value.display?.bulkTerminal !== undefined ||
     displayParameters.length > 0;
   const internalMark = value.appearance.internalMark;
 
@@ -542,6 +544,15 @@ export function ComponentPropertyForm(props: ComponentPropertyFormProps) {
                 onChange={(visible) => commitDisplay({ value: visible })}
               />
             ) : null}
+            {value.display?.bulkTerminal !== undefined ? (
+              <DisplayToggle
+                label={label("display.bulkTerminal", "Bulk terminal")}
+                checked={value.display.bulkTerminal}
+                disabled={bulkTerminalLocked}
+                help={help("display.bulkTerminal")}
+                onChange={(visible) => commitDisplay({ bulkTerminal: visible })}
+              />
+            ) : null}
             {displayParameters.map((parameter) => {
               const name = parameter.path.slice("display.parameters.".length);
               return (
@@ -591,14 +602,6 @@ export function ComponentPropertyForm(props: ComponentPropertyFormProps) {
           resetKey={`${instance.id}-${revision}`}
           onCommit={(strokeScale) => commitAppearance({ strokeScale })}
         />
-        {value.appearance.bulkTerminal === undefined ? null : (
-          <DisplayToggle
-            label={label("appearance.bulkTerminal", "Bulk terminal")}
-            checked={value.appearance.bulkTerminal}
-            help={help("appearance.bulkTerminal")}
-            onChange={(checked) => commitAppearance({ bulkTerminal: checked })}
-          />
-        )}
         {internalMark !== undefined ? (
           <>
             <DisplayToggle

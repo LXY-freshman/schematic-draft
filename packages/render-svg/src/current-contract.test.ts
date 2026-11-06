@@ -493,10 +493,13 @@ describe("current rendering contract", () => {
     const route = svg.match(
       /<polyline[^>]*data-object-id="bulk-route"[^>]*>/u,
     )?.[0];
+    const bodyLead = svg.match(/<line data-part="bulk-lead"[^>]*>/u)?.[0];
     expect(route).toContain('data-route-presentation="bulk-dashed"');
     expect(route).not.toContain('stroke-dasharray="3 3"');
     expect(route).toContain('stroke="#dc2626"');
     expect(route).not.toContain('stroke="#059669"');
+    expect(bodyLead).toBeDefined();
+    expect(bodyLead).not.toContain("stroke-dasharray");
 
     document.routes[0]!.styleOverride = {
       color: "#059669",
@@ -506,11 +509,21 @@ describe("current rendering contract", () => {
       /<polyline[^>]*data-object-id="bulk-route"[^>]*>/u,
     )?.[0];
     expect(dotted).toContain('stroke-dasharray="2 3"');
+    expect(
+      renderDocumentSvg(document, resolver).match(
+        /<line data-part="bulk-lead"[^>]*>/u,
+      )?.[0],
+    ).toContain('stroke-dasharray="2 3"');
 
     document.routes[0]!.styleOverride = { color: "#059669" };
     const defaultStyle = renderDocumentSvg(document, resolver).match(
       /<polyline[^>]*data-object-id="bulk-route"[^>]*>/u,
     )?.[0];
     expect(defaultStyle).toContain('stroke-dasharray="3 3"');
+    expect(
+      renderDocumentSvg(document, resolver).match(
+        /<line data-part="bulk-lead"[^>]*>/u,
+      )?.[0],
+    ).toContain('stroke-dasharray="3 3"');
   });
 });

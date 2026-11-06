@@ -74,7 +74,7 @@ describe("the MOS bulk terminal switch", () => {
   );
 
   it.each(["resistor", "npn", "opamp", "vdd-port"])(
-    "offers no bulk switch for %s",
+    "offers no bulk display switch for %s",
     (symbolId) => {
       expect(
         componentBulkTerminalShown({ id: "X1", symbolId, placement: null }),
@@ -111,12 +111,12 @@ describe("the MOS bulk terminal switch", () => {
     const context = codeContext(instance);
     const value = componentPropertyCodeValue(context);
 
-    expect(value.appearance.bulkTerminal).toBe(false);
+    expect(value.display?.bulkTerminal).toBe(false);
     expect(
       planComponentPropertyCodeEdits(
         mosProject("textbook-3terminal").documents[0]!,
         instance,
-        { ...value, appearance: { ...value.appearance, bulkTerminal: true } },
+        { ...value, display: { ...value.display, bulkTerminal: true } },
       ),
     ).toEqual([
       {
@@ -147,7 +147,7 @@ describe("the MOS bulk terminal switch", () => {
     document.instances.push(instance);
     const value = componentPropertyCodeValue(codeContext(instance));
 
-    expect(value.appearance).not.toHaveProperty("bulkTerminal");
+    expect(value.display).not.toHaveProperty("bulkTerminal");
     expect(planComponentPropertyCodeEdits(document, instance, value)).toEqual(
       [],
     );
@@ -160,7 +160,7 @@ describe("the MOS bulk terminal switch", () => {
     expect(hidden.ir, JSON.stringify(hidden)).not.toBeNull();
     expect(shown.ir, JSON.stringify(shown)).not.toBeNull();
     // Pin order, node order and net assignment are the device's facts. The
-    // bulk switch is a drawing, so it moves none of them. B in particular is
+    // The bulk display switch is a drawing, so it moves none of them. B in particular is
     // a terminal on its own Net in both drawings — the three-terminal artwork
     // hides the lead, it does not drop the pin.
     const nodes = hidden.ir!.cells[0]!.instances[0]!.nodes;

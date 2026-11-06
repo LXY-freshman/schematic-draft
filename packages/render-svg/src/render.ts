@@ -15,6 +15,7 @@ import {
   fractionGeometry,
   fractionPartScale,
   deriveMosBulkRouteFamily,
+  isMosBulkTerminal,
   resolvePrimitiveStrokeWidth,
   resolveDraftingObjectGeometry,
   resolveEndpointPoint,
@@ -536,22 +537,35 @@ function primitiveStyle(
   ].join("");
 }
 
+type BulkLineStyle = "bulk-dashed" | "solid" | "dashed" | "dotted";
+
+function bulkLineDash(lineStyle: BulkLineStyle | undefined): string {
+  if (lineStyle === "solid") return "";
+  if (lineStyle === "dotted") return ' stroke-dasharray="2 3"';
+  if (lineStyle === "dashed") return ' stroke-dasharray="6 4"';
+  return lineStyle === "bulk-dashed" ? ' stroke-dasharray="3 3"' : "";
+}
+
 function renderPrimitive(
   primitive: SymbolPrimitive,
   profile: SchematicStyleProfile,
   foregroundOverride?: string,
   orientation?: Pick<Orientation, "rotation" | "mirror">,
   strokeScale?: number,
+  bulkLineStyle?: BulkLineStyle,
 ): string {
   const fg = foregroundOverride ?? profile.foreground;
-  const style = primitiveStyle(primitive, profile, strokeScale);
+  const style =
+    primitiveStyle(primitive, profile, strokeScale) +
+    (primitive.part === "bulk-lead" ? bulkLineDash(bulkLineStyle) : "");
   const rendered = screenUprightPrimitive(primitive, orientation);
-  const uprightPart = rendered.part?.startsWith("upright-")
-    ? ` data-part="${escapeXml(rendered.part)}"`
-    : "";
+  const partAttribute =
+    rendered.part === "bulk-lead" || rendered.part?.startsWith("upright-")
+      ? ` data-part="${escapeXml(rendered.part)}"`
+      : "";
   switch (rendered.kind) {
     case "line":
-      return `<line${uprightPart} x1="${rendered.from.x}" y1="${rendered.from.y}" x2="${rendered.to.x}" y2="${rendered.to.y}"${style}/>`;
+      return `<line${partAttribute} x1="${rendered.from.x}" y1="${rendered.from.y}" x2="${rendered.to.x}" y2="${rendered.to.y}"${style}/>`;
     case "polyline":
       return `<polyline points="${pointList(rendered.points)}"${style}/>`;
     case "circle":
@@ -644,6 +658,7 @@ export function renderSymbolDefinitionBody(
   signalFlowParameters?: SignalFlowLayoutParameters,
   orientation?: Pick<Orientation, "rotation" | "mirror">,
   strokeScale?: number,
+  bulkLineStyle?: BulkLineStyle,
 ): string {
   const adaptive = resolveAdaptiveSignalFlowBlockLayout(
     definition,
@@ -676,6 +691,7 @@ export function renderSymbolDefinitionBody(
         foregroundOverride,
         orientation,
         strokeScale,
+        bulkLineStyle,
       ),
     )
     .join("");
@@ -1144,6 +1160,7 @@ export function buildSvgScene(
   );
   const bulkRouteIds = new Set<string>();
   const bulkRouteColors = new Map<string, string>();
+  const bulkRouteLineStyles = new Map<string, BulkLineStyle>();
   for (const route of document.routes) {
     if (bulkRouteIds.has(route.id)) continue;
     const family = deriveMosBulkRouteFamily(document, route);
@@ -1160,6 +1177,27 @@ export function buildSvgScene(
     for (const routeId of family.routeIds) {
       bulkRouteIds.add(routeId);
       bulkRouteColors.set(routeId, color);
+    }
+    const familyRoutes = document.routes.filter((candidate) =>
+      family.routeIds.includes(candidate.id),
+    );
+    for (const instanceId of family.instanceIds) {
+      const directRoute = familyRoutes.find((candidate) => {
+        const end = candidate.legs.at(-1)?.to;
+        return [
+          candidate.start,
+          ...(end?.kind === "endpoint" ? [end.endpoint] : []),
+        ].some(
+          (endpoint) =>
+            endpoint.kind === "terminal" &&
+            endpoint.instanceId === instanceId &&
+            isMosBulkTerminal(document, endpoint),
+        );
+      });
+      bulkRouteLineStyles.set(
+        instanceId,
+        directRoute?.styleOverride?.lineStyle ?? "bulk-dashed",
+      );
     }
   }
   const routeStrokeColor = (
@@ -1331,10 +1369,12 @@ export function buildSvgScene(
     .filter((instance) => instance.placement !== null)
     .sort((left, right) => left.id.localeCompare(right.id, "en"))
     .map((instance) => {
-      const resolved = resolver.resolve(
-        instance.symbolId,
-        instance.symbolVariantId,
-      );
+      const bulkLineStyle = bulkRouteLineStyles.get(instance.id);
+      const resolved =
+        (bulkLineStyle
+          ? resolver.resolve(instance.symbolId, "four-terminal")
+          : undefined) ??
+        resolver.resolve(instance.symbolId, instance.symbolVariantId);
       if (!resolved) {
         throw new Error(`Unresolved symbol: ${instance.symbolId}`);
       }
@@ -1350,6 +1390,7 @@ export function buildSvgScene(
         instance.signalFlowParameters,
         instance.placement ?? undefined,
         strokeScale,
+        bulkLineStyle,
       );
       const pinNames = renderVisiblePinNames(
         resolved.definition,

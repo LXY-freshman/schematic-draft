@@ -99,7 +99,7 @@ describe("ComponentPropertyForm", () => {
     expect(markup).toContain('max="4"');
   });
 
-  it("offers the bulk switch to a MOS and to nothing else", () => {
+  it("offers the bulk display switch to a MOS and to nothing else", () => {
     const mos = renderToStaticMarkup(
       <ComponentPropertyForm
         instance={{
@@ -119,9 +119,7 @@ describe("ComponentPropertyForm", () => {
       />,
     );
 
-    // Which drawing a MOS wears is an appearance fact, so it sits with the
-    // colour and the weight rather than with its netlist identity.
-    expect(disclosure(mos, "Component appearance")).not.toBe("");
+    expect(disclosure(mos, "Component display")).not.toBe("");
     expect(mos).toContain("<span>Bulk terminal</span>");
 
     const resistor = renderToStaticMarkup(
@@ -157,6 +155,31 @@ describe("ComponentPropertyForm", () => {
     expect(markup).not.toContain('aria-label="Component model target"');
     expect(markup).not.toContain('aria-label="Component display"');
     expect(disclosure(markup, "Component appearance")).not.toContain('open=""');
+  });
+
+  it("locks the Bulk display switch while an explicit Body route is connected", () => {
+    const markup = renderToStaticMarkup(
+      <ComponentPropertyForm
+        instance={{
+          id: "M1",
+          symbolId: "nmos",
+          symbolVariantId: "four-terminal",
+          placement: {
+            position: { x: 0, y: 0 },
+            rotation: 0 as const,
+            mirror: "none" as const,
+          },
+        }}
+        bulkTerminalLocked
+        revision={4}
+        referenceVisible
+        valueVisible={false}
+        onApply={vi.fn(() => ({ ok: true as const }))}
+      />,
+    );
+
+    expect(markup).toContain('class="display-toggle disabled"');
+    expect(markup).toContain('type="checkbox" disabled="" checked=""');
   });
 
   it("names the netlist target and says when it is an external subcircuit", () => {

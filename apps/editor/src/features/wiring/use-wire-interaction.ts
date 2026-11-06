@@ -53,6 +53,10 @@ import {
   type WireDraftTarget,
 } from "../../interaction/interaction-state";
 import {
+  defaultRazaviSymbolVariantId,
+  FOUR_TERMINAL_VARIANT_ID,
+} from "../../presentation/razavi-symbol-variants";
+import {
   startCanvasDragSession,
   type CanvasDragSession,
 } from "../../canvas/canvas-drag-session";
@@ -259,39 +263,62 @@ export function useWireInteraction(capabilities: UseWireInteractionOptions) {
         cornerOrder: wire.cornerOrder,
       },
     );
-    const bulkEndpoint = [wire.source.endpoint, candidate.endpoint].find(
-      (endpoint) => endpoint.kind === "terminal" && endpoint.pinName === "B",
+    const bulkEndpoints = [wire.source.endpoint, candidate.endpoint].filter(
+      (endpoint) =>
+        endpoint.kind === "terminal" &&
+        endpoint.pinName === "B" &&
+        isMosBulkTerminal(options.document, endpoint),
     );
-    const defaultBoundInstance =
-      bulkEndpoint?.kind === "terminal"
-        ? options.document.instances.find(
-            (instance) => instance.id === bulkEndpoint.instanceId,
-          )
-        : undefined;
-    const edits = defaultBoundInstance?.mosBulkBinding
-      ? [
-          {
-            kind: "clear_mos_bulk_default" as const,
-            instanceId: defaultBoundInstance.id,
-          },
-          ...proposal.edits.map((edit) => {
-            if (edit.kind !== "connect_endpoints") return edit;
-            const target =
-              edit.from.kind === "terminal" && edit.from.pinName === "B"
-                ? edit.to
-                : edit.from;
-            return {
-              ...edit,
-              from: target,
-              to: {
-                kind: "terminal" as const,
-                instanceId: defaultBoundInstance.id,
-                pinName: "B",
-              },
-            };
-          }),
-        ]
-      : proposal.edits;
+    const bulkInstances = bulkEndpoints.flatMap((endpoint) => {
+      if (endpoint.kind !== "terminal") return [];
+      const instance = options.document.instances.find(
+        (candidateInstance) => candidateInstance.id === endpoint.instanceId,
+      );
+      return instance ? [instance] : [];
+    });
+    const defaultBoundInstance = bulkInstances.find(
+      (instance) => instance.mosBulkBinding,
+    );
+    const bulkVisibilityEdits = bulkInstances.flatMap((instance) =>
+      defaultRazaviSymbolVariantId(instance.symbolId) &&
+      instance.symbolVariantId !== FOUR_TERMINAL_VARIANT_ID
+        ? [
+            {
+              kind: "set_instance_symbol" as const,
+              instanceId: instance.id,
+              symbolId: instance.symbolId,
+              symbolVariantId: FOUR_TERMINAL_VARIANT_ID,
+            },
+          ]
+        : [],
+    );
+    const edits = [
+      ...(defaultBoundInstance?.mosBulkBinding
+        ? [
+            {
+              kind: "clear_mos_bulk_default" as const,
+              instanceId: defaultBoundInstance.id,
+            },
+            ...proposal.edits.map((edit) => {
+              if (edit.kind !== "connect_endpoints") return edit;
+              const target =
+                edit.from.kind === "terminal" && edit.from.pinName === "B"
+                  ? edit.to
+                  : edit.from;
+              return {
+                ...edit,
+                from: target,
+                to: {
+                  kind: "terminal" as const,
+                  instanceId: defaultBoundInstance.id,
+                  pinName: "B",
+                },
+              };
+            }),
+          ]
+        : proposal.edits),
+      ...bulkVisibilityEdits,
+    ];
     const result = transactProposal(proposalFor("connect", edits), {
       completesWireSession: true,
     });
