@@ -98,6 +98,25 @@ describe("Route property code", () => {
     });
   });
 
+  it.each(["start", "both"] as const)(
+    "accepts a %s endpoint direction arrow",
+    (directionArrow) => {
+      const { document, route, netLabel } = fixture();
+      route.styleOverride = { arrow: directionArrow };
+      expect(
+        routePropertyCodeValue(document, route, netLabel).appearance
+          .directionArrow,
+      ).toBe(directionArrow);
+      expect(
+        parseRoutePropertyCode(
+          serializeRoutePropertyCode(
+            routePropertyCodeValue(document, route, netLabel),
+          ),
+        ),
+      ).toMatchObject({ ok: true });
+    },
+  );
+
   it("carries the line-jump flag both ways", () => {
     const { document, route, netLabel } = fixture();
     expect(

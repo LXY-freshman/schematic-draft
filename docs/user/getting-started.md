@@ -161,7 +161,7 @@ is defined.
   holding the Net name this wire claims and — once it has a name — whether that
   name is local to the Cell or global across Cells; an **Appearance** section
   with wire color, **Stroke width ×**, line style (solid, dashed, or dotted), a
-  direction arrow (none, middle, or end), and **Hop over crossings**; then
+  direction arrow (none, start, middle, end, or both), and **Hop over crossings**; then
   **Highlight Net** and
   **Delete wire**, with **Code (JSON)** collapsed underneath. Naming a wire
   writes its electrical Net label, and clearing the name removes that label.

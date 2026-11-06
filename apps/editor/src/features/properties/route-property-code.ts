@@ -35,7 +35,7 @@ const schema = z.strictObject({
   appearance: z.strictObject({
     color,
     lineStyle: z.enum(["solid", "dashed", "dotted"]),
-    directionArrow: z.enum(["none", "middle", "end"]),
+    directionArrow: z.enum(["none", "start", "middle", "end", "both"]),
     lineJump: z.boolean(),
     strokeScale: z.number().min(STROKE_SCALE_MIN).max(STROKE_SCALE_MAX),
   }),
@@ -83,8 +83,10 @@ export const ROUTE_PROPERTY_FIELDS: readonly CanvasPropertyField[] = [
     kind: "choice",
     options: [
       { value: "none", label: "No arrow" },
+      { value: "start", label: "Arrow at start" },
       { value: "middle", label: "Arrow at middle" },
       { value: "end", label: "Arrow at end" },
+      { value: "both", label: "Arrows at both ends" },
     ],
     description: "",
   },

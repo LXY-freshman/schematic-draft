@@ -231,7 +231,7 @@ describe("render svg", () => {
     );
   });
 
-  it("renders each Route's middle or end arrow as vector geometry", () => {
+  it("renders Route arrows in the authored direction", () => {
     const doc = createEmptyDocument("wire-arrows", "Wire arrows");
     doc.nets.push({ id: "net", terminals: [] });
     doc.junctions.push(
@@ -258,6 +258,24 @@ describe("render svg", () => {
         modes: ["manual"],
         styleOverride: { arrow: "end" },
       }),
+      createRoutePath({
+        id: "start-arrow",
+        netId: "net",
+        start: { kind: "junction", junctionId: "J1" },
+        end: { kind: "junction", junctionId: "J2" },
+        bends: [],
+        modes: ["manual"],
+        styleOverride: { arrow: "start" },
+      }),
+      createRoutePath({
+        id: "both-arrow",
+        netId: "net",
+        start: { kind: "junction", junctionId: "J1" },
+        end: { kind: "junction", junctionId: "J2" },
+        bends: [],
+        modes: ["manual"],
+        styleOverride: { arrow: "both" },
+      }),
     );
 
     const scene = buildSvgScene(doc, new InMemorySymbolResolver([]));
@@ -270,6 +288,15 @@ describe("render svg", () => {
     expect(scene.formalBody).toContain('fill="#CC2244"');
     expect(scene.formalBody).toContain(
       'data-role="route-direction-arrow" data-arrow-position="end" points="40,40 ',
+    );
+    expect(scene.formalBody).toContain(
+      'data-role="route-direction-arrow" data-arrow-position="start" points="0,0 ',
+    );
+    expect(
+      scene.formalBody.match(/data-arrow-position="start"/gu),
+    ).toHaveLength(2);
+    expect(scene.formalBody.match(/data-arrow-position="end"/gu)).toHaveLength(
+      2,
     );
     expect(scene.formalBody).not.toContain("<image");
   });

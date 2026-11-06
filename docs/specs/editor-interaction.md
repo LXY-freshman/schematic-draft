@@ -263,7 +263,7 @@ Selecting a wire Route presents the same two surfaces as a component: a form
 with a **Net** and an **Appearance** section, and the strict JSON collapsed
 beneath it under **Code (JSON)**. Both edit one Route property value — the Net
 name the wire claims and that name's scope, plus color, stroke width, line
-style, direction arrow, and the
+style, direction arrow (at the start, middle, end, or both ends), and the
 [line-jump](connectivity-and-routing.md#line-jumps)
 request — and commit through one apply function, so neither surface can
 express an edit the other cannot.

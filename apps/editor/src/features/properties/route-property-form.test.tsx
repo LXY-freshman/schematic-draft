@@ -87,6 +87,8 @@ describe("RoutePropertyForm", () => {
     expect(markup).toContain('value="dashed" selected=""');
     expect(markup).toContain('aria-label="Wire direction arrow"');
     expect(markup).toContain('value="end" selected=""');
+    expect(markup).toContain('value="start"');
+    expect(markup).toContain('value="both"');
     expect(markup).toContain("#dc2626");
     // Route commands stay visible beside the form instead of trailing the JSON.
     expect(markup).toContain("Delete wire");

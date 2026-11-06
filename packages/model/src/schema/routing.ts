@@ -22,14 +22,20 @@ export const RoutePresentationSchema = z.enum([
   "bulk-dashed",
   "power-rail",
 ]);
-export const RouteDirectionArrowSchema = z.enum(["middle", "end"]);
+export const RouteDirectionArrowSchema = z.enum([
+  "start",
+  "middle",
+  "end",
+  "both",
+]);
 /** Optional visual overrides for one electrical Route. */
 export const RouteStyleOverrideSchema = z.strictObject({
   color: HexColorSchema.optional(),
   // Appearance only: dashed conductors retain ordinary Wire connectivity.
   lineStyle: z.enum(["solid", "dashed", "dotted"]).optional(),
   // Direction follows the authored Route from `start` through its final leg.
-  // Omission keeps the conductor unadorned.
+  // `start` points against that direction, and `both` draws both endpoint
+  // arrows. Omission keeps the conductor unadorned.
   arrow: RouteDirectionArrowSchema.optional(),
   // Drawing only: hop this Route over the conductors it merely crosses.
   // A jump arc never creates, removes or implies an electrical connection,

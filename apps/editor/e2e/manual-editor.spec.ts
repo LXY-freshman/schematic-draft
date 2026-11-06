@@ -1837,6 +1837,19 @@ test("places and clears an independent direction arrow on one wire", async ({
   await expect(arrow).toHaveAttribute("data-arrow-position", "end");
 
   await editComponentPropertyCode(page, (code) => {
+    code.appearance.directionArrow = "start";
+  });
+  await expect(arrow).toHaveCount(1);
+  await expect(arrow).toHaveAttribute("data-arrow-position", "start");
+
+  await editComponentPropertyCode(page, (code) => {
+    code.appearance.directionArrow = "both";
+  });
+  await expect(arrow).toHaveCount(2);
+  await expect(arrow.nth(0)).toHaveAttribute("data-arrow-position", "start");
+  await expect(arrow.nth(1)).toHaveAttribute("data-arrow-position", "end");
+
+  await editComponentPropertyCode(page, (code) => {
     code.appearance.directionArrow = "none";
   });
   await expect(arrow).toHaveCount(0);

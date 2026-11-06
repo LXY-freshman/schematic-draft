@@ -313,11 +313,26 @@ export function routePathData(
 
 function renderRouteDirectionArrow(
   centerline: ReadonlyArray<{ x: number; y: number }>,
-  placement: "middle" | "end" | undefined,
+  placement: "start" | "middle" | "end" | "both" | undefined,
   color: string,
   profile: SchematicStyleProfile,
 ): string {
   if (!placement || centerline.length < 2) return "";
+  const placements: readonly ("start" | "middle" | "end")[] =
+    placement === "both" ? ["start", "end"] : [placement];
+  return placements
+    .map((candidate) =>
+      renderRouteDirectionArrowHead(centerline, candidate, color, profile),
+    )
+    .join("");
+}
+
+function renderRouteDirectionArrowHead(
+  centerline: ReadonlyArray<{ x: number; y: number }>,
+  placement: "start" | "middle" | "end",
+  color: string,
+  profile: SchematicStyleProfile,
+): string {
   const segments = centerline.slice(1).flatMap((to, index) => {
     const from = centerline[index]!;
     const dx = to.x - from.x;
@@ -330,18 +345,26 @@ function renderRouteDirectionArrow(
     0,
   );
   if (totalLength === 0) return "";
-  const targetDistance = placement === "end" ? totalLength : totalLength / 2;
+  const targetDistance =
+    placement === "start"
+      ? 0
+      : placement === "end"
+        ? totalLength
+        : totalLength / 2;
   let traversed = 0;
-  let selected = segments.at(-1)!;
-  for (const segment of segments) {
-    // At an exact bend, use the incoming segment so the arrow head remains
-    // entirely on the already-drawn conductor instead of projecting backward
-    // from the outgoing segment into empty space.
-    if (targetDistance <= traversed + segment.length) {
-      selected = segment;
-      break;
+  let selected = segments[0]!;
+  if (placement !== "start") {
+    selected = segments.at(-1)!;
+    for (const segment of segments) {
+      // At an exact bend, use the incoming segment so the arrow head remains
+      // entirely on the already-drawn conductor instead of projecting backward
+      // from the outgoing segment into empty space.
+      if (targetDistance <= traversed + segment.length) {
+        selected = segment;
+        break;
+      }
+      traversed += segment.length;
     }
-    traversed += segment.length;
   }
   if (placement === "end") traversed = totalLength - selected.length;
   const distanceOnSegment = Math.min(
@@ -353,7 +376,10 @@ function renderRouteDirectionArrow(
     x: selected.from.x + selected.dx * ratio,
     y: selected.from.y + selected.dy * ratio,
   };
-  const availableShaft = distanceOnSegment;
+  const availableShaft =
+    placement === "start"
+      ? selected.length - distanceOnSegment
+      : distanceOnSegment;
   const headLength = Math.min(
     profile.annotations.arrowHeadLength,
     availableShaft,
@@ -363,9 +389,10 @@ function renderRouteDirectionArrow(
   const halfWidth = (profile.annotations.arrowHeadWidth * scale) / 2;
   const unitX = selected.dx / selected.length;
   const unitY = selected.dy / selected.length;
+  const direction = placement === "start" ? 1 : -1;
   const base = {
-    x: tip.x - unitX * headLength,
-    y: tip.y - unitY * headLength,
+    x: tip.x + unitX * direction * headLength,
+    y: tip.y + unitY * direction * headLength,
   };
   const normal = { x: -unitY, y: unitX };
   return `<polygon data-role="route-direction-arrow" data-arrow-position="${placement}" points="${pointList(
