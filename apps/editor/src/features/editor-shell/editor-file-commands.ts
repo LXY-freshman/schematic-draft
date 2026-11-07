@@ -49,6 +49,7 @@ export interface SpiceImportReport {
 export interface EditorFileCommandDependencies {
   project: CircuitProject;
   document: SchematicDocument;
+  rootDocumentId?: string;
   resolver: SymbolResolver;
   defaultViewBox: GridRect;
   electricalWarningsPresent: () => boolean;
@@ -80,6 +81,7 @@ export interface EditorFileCommandDependencies {
 export function createEditorFileCommands({
   project,
   document,
+  rootDocumentId,
   resolver,
   defaultViewBox,
   electricalWarningsPresent,
@@ -130,6 +132,7 @@ export function createEditorFileCommands({
       delivery,
       ...(netlistProfile ? { profile: netlistProfile } : {}),
       ...(netlistPortCase ? { portCase: netlistPortCase } : {}),
+      ...(rootDocumentId ? { rootDocumentId } : {}),
       electricalWarningsPresent: electricalWarningsPresent(),
     });
     if (plan.status === "blocked") {

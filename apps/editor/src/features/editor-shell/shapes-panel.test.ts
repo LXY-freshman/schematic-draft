@@ -21,7 +21,8 @@ describe("shapes quick-place", () => {
     );
 
     expect(symbols).toHaveLength(72);
-    expect(markup).toContain("All devices");
+    expect(markup).not.toContain("All devices");
+    expect(markup).toContain('aria-label="Devices"');
     expect(markup.match(/data-testid="shapes-chip-/g)).toHaveLength(
       symbols.length,
     );

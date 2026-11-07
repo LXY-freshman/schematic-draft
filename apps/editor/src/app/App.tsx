@@ -3193,6 +3193,7 @@ export function App({ project: initialProject }: AppProps) {
   } = createEditorFileCommands({
     project,
     document,
+    rootDocumentId: activePageId,
     resolver,
     defaultViewBox: DEFAULT_VIEWBOX,
     // Asked at export time, which is one of the moments an
@@ -4268,6 +4269,7 @@ export function App({ project: initialProject }: AppProps) {
                 onRenamePage={managePage}
                 onCreateCell={createCellFromNavigator}
                 onManageCells={() => setCellManagerOpen(true)}
+                onClose={() => setNavigatorPanelOpen(false)}
               />
               <div
                 className="navigator-resize-handle"

@@ -76,6 +76,7 @@ export function planDesignNetlistExport({
   namingProfile = "native",
   profile,
   portCase,
+  rootDocumentId,
   electricalWarningsPresent = false,
   delivery = "clipboard",
 }: {
@@ -84,6 +85,7 @@ export function planDesignNetlistExport({
   namingProfile?: NetlistNamingProfile;
   profile?: NetlistExportProfile;
   portCase?: NetlistPortCase;
+  rootDocumentId?: string;
   electricalWarningsPresent?: boolean;
   /**
    * Where the netlist is going. The netlist itself and every reason to refuse
@@ -98,6 +100,7 @@ export function planDesignNetlistExport({
     namingProfile,
     ...(profile ? { profile } : {}),
     ...(portCase ? { portCase } : {}),
+    ...(rootDocumentId ? { rootDocumentId } : {}),
   });
   if (result.status === "blocked") {
     return {

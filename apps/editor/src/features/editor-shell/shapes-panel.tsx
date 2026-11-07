@@ -181,10 +181,6 @@ export function ShapesPanel({
   onStartInsert,
 }: ShapesPanelProps) {
   const libraryGroups = componentCatalog(styleProfileId, "");
-  const librarySymbolCount = libraryGroups.reduce(
-    (count, group) => count + group.symbols.length,
-    0,
-  );
   const [openCategories, setOpenCategories] = useState<ReadonlySet<string>>(
     () => new Set(libraryGroups.map((group) => group.category)),
   );
@@ -208,73 +204,60 @@ export function ShapesPanel({
     <aside
       id="shapes-library-panel"
       className={open ? "shapes-panel" : "shapes-panel collapsed"}
-      aria-label="Shapes"
+      aria-label="Devices"
       aria-hidden={!open}
       inert={!open ? true : undefined}
       data-testid="shapes-library-panel"
       data-open={open ? "true" : "false"}
     >
       <div className="shapes-panel-body">
-        <details className="shapes-fold" open data-testid="shapes-fold-library">
-          <summary className="shapes-fold-summary">
-            <span className="shapes-fold-label">
-              <span className="shapes-fold-label-full">All devices</span>
-              <span className="shapes-fold-label-compact">All</span>
-            </span>
-            <span className="shapes-fold-count">{librarySymbolCount}</span>
-          </summary>
-          <div className="shapes-fold-body">
-            <div className="shapes-category-list">
-              {libraryGroups.map((group) => (
-                <details
-                  key={group.category}
-                  className="shapes-category"
-                  open={openCategories.has(group.category)}
-                  data-testid={`shapes-category-${categorySlug(group.category)}`}
-                  onToggle={(event) =>
-                    setCategoryOpen(group.category, event.currentTarget.open)
-                  }
-                >
-                  <summary className="shapes-category-header">
-                    <span className="shapes-category-label">
-                      {group.category}
-                    </span>
-                    <span className="shapes-category-count">
-                      {group.symbols.length}
-                    </span>
-                  </summary>
-                  <div className="shapes-grid">
-                    {group.symbols.map((symbol) => (
-                      <button
-                        key={symbol.id}
-                        type="button"
-                        className="shapes-chip"
-                        data-testid={`shapes-chip-${symbol.id}`}
-                        data-vdd-rail={symbol.id === "vdd" ? "true" : undefined}
-                        aria-label={`Place ${libraryDisplayName(
-                          symbol.id,
-                          symbol.name,
-                        )}`}
-                        title={
-                          libraryDescription(symbol.id) ??
-                          `Place ${libraryDisplayName(symbol.id, symbol.name)}`
-                        }
-                        onClick={() => placeSymbol(symbol.id)}
-                      >
-                        <SymbolArtwork
-                          symbol={symbol}
-                          className="shapes-chip-art"
-                          paddingRatio={0.04}
-                        />
-                        <span>{libraryLabel(symbol.id, symbol.name)}</span>
-                      </button>
-                    ))}
-                  </div>
-                </details>
-              ))}
-            </div>
-          </div>
-        </details>
+        <div className="shapes-category-list">
+          {libraryGroups.map((group) => (
+            <details
+              key={group.category}
+              className="shapes-category"
+              open={openCategories.has(group.category)}
+              data-testid={`shapes-category-${categorySlug(group.category)}`}
+              onToggle={(event) =>
+                setCategoryOpen(group.category, event.currentTarget.open)
+              }
+            >
+              <summary className="shapes-category-header">
+                <span className="shapes-category-label">{group.category}</span>
+                <span className="shapes-category-count">
+                  {group.symbols.length}
+                </span>
+              </summary>
+              <div className="shapes-grid">
+                {group.symbols.map((symbol) => (
+                  <button
+                    key={symbol.id}
+                    type="button"
+                    className="shapes-chip"
+                    data-testid={`shapes-chip-${symbol.id}`}
+                    data-vdd-rail={symbol.id === "vdd" ? "true" : undefined}
+                    aria-label={`Place ${libraryDisplayName(
+                      symbol.id,
+                      symbol.name,
+                    )}`}
+                    title={
+                      libraryDescription(symbol.id) ??
+                      `Place ${libraryDisplayName(symbol.id, symbol.name)}`
+                    }
+                    onClick={() => placeSymbol(symbol.id)}
+                  >
+                    <SymbolArtwork
+                      symbol={symbol}
+                      className="shapes-chip-art"
+                      paddingRatio={0.04}
+                    />
+                    <span>{libraryLabel(symbol.id, symbol.name)}</span>
+                  </button>
+                ))}
+              </div>
+            </details>
+          ))}
+        </div>
       </div>
     </aside>
   );

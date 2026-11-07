@@ -209,7 +209,7 @@ describe("editor shell", () => {
     expect(markup).toContain('aria-label="Properties"');
     // The panel toggles live in the horizontal toolbar; there is no rail.
     expect(markup).not.toContain('aria-label="Tool rail"');
-    expect(markup).toContain('aria-label="Shapes"');
+    expect(markup).toContain('aria-label="Devices"');
     expect(markup).toContain('data-testid="shapes-chip-resistor"');
     expect(markup).not.toContain('data-testid="shapes-insert"');
     expect(markup).toContain('data-testid="library-toggle"');

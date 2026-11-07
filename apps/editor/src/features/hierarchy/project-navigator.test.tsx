@@ -26,6 +26,7 @@ describe("ProjectNavigator", () => {
         onRenamePage={vi.fn()}
         onCreateCell={vi.fn()}
         onManageCells={vi.fn()}
+        onClose={vi.fn()}
       />,
     );
     expect(markup).toContain('aria-label="Project Navigator"');

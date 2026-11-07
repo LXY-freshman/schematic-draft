@@ -10,6 +10,7 @@ export interface ProjectNavigatorProps {
   onRenamePage(pageId: string): void;
   onCreateCell(): void;
   onManageCells(): void;
+  onClose(): void;
 }
 
 function documentName(project: CircuitProject, documentId: string): string {
@@ -30,6 +31,7 @@ export function ProjectNavigator({
   onRenamePage,
   onCreateCell,
   onManageCells,
+  onClose,
 }: ProjectNavigatorProps) {
   const cells = project.documents.filter(
     (document) => !project.pages.includes(document.id),
@@ -38,9 +40,19 @@ export function ProjectNavigator({
     <aside className="project-navigator" aria-label="Project Navigator">
       <header className="project-navigator-header">
         <span>Navigator</span>
-        <button type="button" onClick={onManageCells}>
-          Manage
-        </button>
+        <div className="project-navigator-header-actions">
+          <button type="button" onClick={onManageCells}>
+            Manage
+          </button>
+          <button
+            type="button"
+            aria-label="Hide Navigator"
+            title="Hide Navigator"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
       </header>
       <section
         aria-label="Pages"

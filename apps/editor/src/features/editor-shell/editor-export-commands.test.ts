@@ -75,6 +75,24 @@ describe("editor export commands", () => {
     expect(plan.artifact.report).toBe("SPICE netlist copied");
   });
 
+  it("exports the selected Page when a Project has multiple Pages", () => {
+    const project = createEmptyProject("page-netlist", "Page Netlist");
+    const page = structuredClone(project.documents[0]!);
+    page.id = "page-bias";
+    page.name = "Bias";
+    page.netlist!.name = "Bias";
+    project.documents.push(page);
+    project.pages.push(page.id);
+    const plan = planDesignNetlistExport({
+      format: "spice",
+      project,
+      rootDocumentId: page.id,
+    });
+    expect(plan.status).toBe("ready");
+    if (plan.status === "ready")
+      expect(plan.artifact.bytes).toContain(".subckt Bias");
+  });
+
   it("delivers the same netlist to the clipboard and to a file", () => {
     // Copying and saving are two ways out of one projection. Only the report's
     // verb may differ: the moment the bytes, the extension or what counts as
