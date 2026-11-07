@@ -8,6 +8,33 @@ Entries at and below `0.9.2` are inherited from
 this application was forked from. They describe the shared editing core; the
 hosted features some of them mention are gone.
 
+## 1.4.0 — Pages and project navigation (2026-11-07)
+
+### Added
+
+- **Pages**: one Project can now contain multiple top-level circuit Pages. Pages
+  support direct device/wire editing, opening and closing tabs, search, and
+  duplicate/delete actions from **All Pages**.
+- **Project Navigator**: Pages and reusable Cells are visible together in one
+  compact Navigator. Cell hierarchy navigation, `Up`, `Top`, `Enter Cell`, and
+  direct Cell placement now live there.
+- **Project Manager**: the existing Cell Manager now manages both Pages and
+  Cells, including Page creation, renaming, duplication, deletion, and the
+  existing Cell interface/caller workflows.
+- **Workspace layout**: Navigator and Devices open by default as resizable
+  left-side panels. **View** controls panel visibility and restores the default
+  layout.
+- **Wire arrows**: electrical Routes support start, middle, end, and
+  bidirectional arrows.
+- **MOS Body display**: explicit Body connections automatically show the
+  four-terminal artwork, and the Body lead follows the connected route style.
+
+### Changed
+
+- `Devices` replaces the old `Library` label for the built-in device palette.
+- The Project file schema is now 61. Schema-60 Projects migrate by treating the
+  previous top Document as the first Page.
+
 ## 1.3.2 — Right on the page (2026-09-25)
 
 ### Added
