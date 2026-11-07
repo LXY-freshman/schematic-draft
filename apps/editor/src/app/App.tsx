@@ -280,7 +280,7 @@ import type { SnapGuideLine } from "../snap/engine";
 
 const DEFAULT_VIEWBOX: GridRect = { x: 0, y: 0, width: 960, height: 640 };
 const RECENT_COMPONENTS_STORAGE_KEY = "icm.recent-components.v1";
-const LIBRARY_PANEL_STORAGE_KEY = "icm.library-panel-open.v1";
+const LIBRARY_PANEL_STORAGE_KEY = "icm.library-panel-open.v2";
 const LIBRARY_WIDTH_STORAGE_KEY = "icm.library-panel-width.v1";
 const PROPERTIES_WIDTH_STORAGE_KEY = "icm.properties-panel-width.v1";
 const PROPERTIES_WIDTH_MIN = 280;
@@ -429,6 +429,9 @@ export function App({ project: initialProject }: AppProps) {
   const [activePageId, setActivePageId] = useState(
     preparedInitialProject.pages[0] ?? preparedInitialProject.topDocumentId,
   );
+  const [openPageIds, setOpenPageIds] = useState<string[]>([
+    preparedInitialProject.pages[0] ?? preparedInitialProject.topDocumentId,
+  ]);
 
   const [recoveryFailureDismissed, setRecoveryFailureDismissed] =
     useState(false);
@@ -640,6 +643,7 @@ export function App({ project: initialProject }: AppProps) {
       setImportReviewOpen(false);
       const nextDocument = replaceProject(nextProject);
       setActivePageId(nextProject.pages[0] ?? nextProject.topDocumentId);
+      setOpenPageIds([nextProject.pages[0] ?? nextProject.topDocumentId]);
       documentViewBoxes.current = new Map();
       setDocumentStack([]);
       setViewBox(nextViewBox, nextDocument.presentation.grid);
@@ -2527,6 +2531,9 @@ export function App({ project: initialProject }: AppProps) {
 
   const openPage = (pageId: string): void => {
     if (!project.pages.includes(pageId)) return;
+    setOpenPageIds((current) =>
+      current.includes(pageId) ? current : [...current, pageId],
+    );
     setActivePageId(pageId);
     setDocumentStack([]);
     switchDocument(pageId);
@@ -2545,11 +2552,25 @@ export function App({ project: initialProject }: AppProps) {
     setCellManagerOpen(true);
   };
 
+  const closePageTab = (pageId: string): void => {
+    if (!openPageIds.includes(pageId) || openPageIds.length <= 1) return;
+    const index = openPageIds.indexOf(pageId);
+    const nextPageId = openPageIds[index - 1] ?? openPageIds[index + 1];
+    const remaining = openPageIds.filter((candidate) => candidate !== pageId);
+    setOpenPageIds(remaining);
+    if (activePageId === pageId && nextPageId) {
+      setActivePageId(nextPageId);
+      setDocumentStack([]);
+      switchDocument(nextPageId);
+    }
+  };
+
   const createPageFromNavigator = (): void => {
     const name = window.prompt("New Page name", "New Page");
     if (name?.trim()) {
       const pageId = createPage(name);
       if (pageId) {
+        setOpenPageIds((current) => [...current, pageId]);
         setActivePageId(pageId);
         setDocumentStack([]);
       }
@@ -3828,16 +3849,22 @@ export function App({ project: initialProject }: AppProps) {
           pageTabsOpen
             ? {
                 project,
+                openPageIds,
                 activePageId,
                 onOpen: openPage,
-                onCreate: createPageFromNavigator,
-                onRename: managePage,
+                onClose: closePageTab,
                 onDuplicate: (pageId) => {
                   const created = duplicatePage(pageId);
-                  if (created) setActivePageId(created);
+                  if (created) {
+                    setOpenPageIds((current) => [...current, created]);
+                    setActivePageId(created);
+                  }
                 },
                 onDelete: (pageId) => {
                   if (deletePage(pageId)) {
+                    setOpenPageIds((current) =>
+                      current.filter((candidate) => candidate !== pageId),
+                    );
                     const next = project.pages.find(
                       (candidate) => candidate !== pageId,
                     );
@@ -4273,20 +4300,6 @@ export function App({ project: initialProject }: AppProps) {
             </div>
           ) : null}
           <div className="devices-panel-slot">
-            <header className="devices-panel-header">
-              <strong>Devices</strong>
-              <button
-                type="button"
-                aria-label="Hide Devices"
-                title="Hide Devices"
-                onClick={() => {
-                  if (compactLayout) setCompactLibraryPanelOpen(false);
-                  else setLibraryPanelOpen(false);
-                }}
-              >
-                ×
-              </button>
-            </header>
             {leftPanelMode === "library" ? (
               <ShapesPanel
                 styleProfileId={document.presentation.styleProfileId}

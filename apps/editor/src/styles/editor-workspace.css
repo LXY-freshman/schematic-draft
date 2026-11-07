@@ -56,38 +56,6 @@
   min-height: 0;
 }
 
-.devices-panel-header {
-  display: flex;
-  flex: 0 0 38px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--icm-space-3);
-  border-top: 1px solid var(--icm-border-strong);
-  border-bottom: 1px solid var(--icm-border);
-  background: var(--icm-surface-muted);
-  color: var(--icm-text);
-  letter-spacing: 0.02em;
-}
-
-.devices-panel-header button {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--icm-radius-sm);
-  color: var(--icm-text-muted);
-  background: transparent;
-  cursor: pointer;
-  font-size: 18px;
-  line-height: 1;
-}
-
-.devices-panel-header button:hover {
-  border-color: var(--icm-border-hover);
-  color: var(--icm-text);
-  background: var(--icm-surface-hover);
-}
-
 .navigator-resize-handle {
   flex: 0 0 9px;
   z-index: 3;
@@ -131,8 +99,6 @@
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid var(--icm-border-strong);
-  border-radius: var(--icm-radius-sm);
   background: var(--icm-surface);
 }
 
@@ -171,15 +137,14 @@
   flex: 1 1 0;
   min-height: 0;
   overflow: auto;
-  margin: var(--icm-space-2) var(--icm-space-2) 0;
-  border: 1px solid var(--icm-border);
-  border-radius: var(--icm-radius-sm);
+  margin: 0;
+  border-bottom: 1px solid var(--icm-border);
   background: var(--icm-surface);
 }
 
 .project-navigator-section + .project-navigator-section {
-  border-top: 1px solid var(--icm-border);
-  margin-top: var(--icm-space-2);
+  border-top: 0;
+  margin-top: 0;
 }
 
 .project-navigator-section-heading {
@@ -312,8 +277,7 @@
   box-shadow: inset 0 -2px var(--icm-accent);
 }
 
-.page-tab-menu,
-.page-tabs-add {
+.page-tab-close {
   padding: 7px 9px;
   border: 0;
   color: var(--icm-text-muted);
@@ -321,8 +285,7 @@
   cursor: pointer;
 }
 
-.page-tab-menu:hover,
-.page-tabs-add:hover {
+.page-tab-close:hover {
   color: var(--icm-accent);
   background: var(--icm-surface-hover);
 }
@@ -380,6 +343,21 @@
 .page-tabs-menu button:first-child {
   flex: 1;
   text-align: left;
+}
+
+.page-tabs-icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px !important;
+  width: 28px;
+  height: 28px;
+  padding: 0 !important;
+}
+
+.page-tabs-icon-action .tool-icon {
+  width: 15px;
+  height: 15px;
 }
 
 .app-workspace.library-collapsed {

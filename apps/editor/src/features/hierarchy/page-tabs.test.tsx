@@ -19,10 +19,10 @@ describe("PageTabs", () => {
     const markup = renderToStaticMarkup(
       <PageTabs
         project={project}
+        openPageIds={[project.topDocumentId, second.id]}
         activePageId={project.topDocumentId}
         onOpen={vi.fn()}
-        onCreate={vi.fn()}
-        onRename={vi.fn()}
+        onClose={vi.fn()}
         onDuplicate={vi.fn()}
         onDelete={vi.fn()}
       />,
@@ -31,7 +31,7 @@ describe("PageTabs", () => {
     expect(markup).toContain(">dut</button>");
     expect(markup).toContain(">Bias</button>");
     expect(markup).toContain("All Pages");
-    expect(markup).toContain("Duplicate");
-    expect(markup).toContain("Delete");
+    expect(markup).toContain('aria-label="Duplicate dut"');
+    expect(markup).toContain('aria-label="Delete dut"');
   });
 });

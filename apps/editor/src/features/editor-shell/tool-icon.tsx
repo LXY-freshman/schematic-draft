@@ -23,7 +23,8 @@ export type ToolIconName =
   | "inspect"
   | "undo"
   | "redo"
-  | "delete";
+  | "delete"
+  | "copy";
 
 export function ToolIcon({ name }: { name: ToolIconName }) {
   const common = {
@@ -183,6 +184,12 @@ export function ToolIcon({ name }: { name: ToolIconName }) {
       {name === "delete" ? (
         <>
           <path d="M4 6h12M8 6V4h4v2M7 6l.6 10h4.8L13 6" {...common} />
+        </>
+      ) : null}
+      {name === "copy" ? (
+        <>
+          <rect x="6" y="6" width="10" height="11" rx="1" {...common} />
+          <path d="M4 14V4h9" {...common} />
         </>
       ) : null}
     </svg>
