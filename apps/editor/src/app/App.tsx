@@ -4299,22 +4299,35 @@ export function App({ project: initialProject }: AppProps) {
               />
             </div>
           ) : null}
-          <div className="devices-panel-slot">
-            {leftPanelMode === "library" ? (
-              <ShapesPanel
-                styleProfileId={document.presentation.styleProfileId}
-                open={visibleLibraryPanelOpen}
-                onStartInsert={(launch) =>
-                  editorCommands.execute({ id: "insert.start", launch })
-                }
-              />
-            ) : (
-              <ExamplesPanel
-                open={visibleLibraryPanelOpen}
-                onOpenExample={openLibraryExample}
-              />
-            )}
-          </div>
+          {visibleLibraryPanelOpen ? (
+            <div className="devices-panel-slot">
+              <header className="devices-panel-header">
+                <span>Devices</span>
+                <button
+                  type="button"
+                  aria-label="Hide Devices"
+                  title="Hide Devices"
+                  onClick={() => {
+                    if (compactLayout) setCompactLibraryPanelOpen(false);
+                    else setLibraryPanelOpen(false);
+                  }}
+                >
+                  ×
+                </button>
+              </header>
+              {leftPanelMode === "library" ? (
+                <ShapesPanel
+                  styleProfileId={document.presentation.styleProfileId}
+                  open
+                  onStartInsert={(launch) =>
+                    editorCommands.execute({ id: "insert.start", launch })
+                  }
+                />
+              ) : (
+                <ExamplesPanel open onOpenExample={openLibraryExample} />
+              )}
+            </div>
+          ) : null}
         </div>
         {visibleLibraryPanelOpen ? (
           <div
