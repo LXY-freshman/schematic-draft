@@ -52,6 +52,10 @@ export function CellManagerDialog({
   onReset,
   onPickSourceProject,
   onImportCell,
+  onCreatePage,
+  onRenamePage,
+  onDeletePage,
+  onDuplicatePage,
 }: {
   open: boolean;
   cells: readonly CellManagerEntry[];
@@ -90,8 +94,15 @@ export function CellManagerDialog({
     source: CircuitProject,
     documentId: string,
   ): Promise<{ ok: boolean; message: string; documentId?: string }>;
+  onCreatePage(name: string): void;
+  onRenamePage(documentId: string, name: string): void;
+  onDeletePage(documentId: string): void;
+  onDuplicatePage(documentId: string): void;
 }) {
   const [selectedId, setSelectedId] = useState(activeDocumentId);
+  const [selectedKind, setSelectedKind] = useState<"page" | "cell">(
+    project.pages.includes(activeDocumentId) ? "page" : "cell",
+  );
   const [draftName, setDraftName] = useState("");
   const [creating, setCreating] = useState(false);
   const [renameId, setRenameId] = useState<string | null>(null);
@@ -107,6 +118,9 @@ export function CellManagerDialog({
   useEffect(() => {
     if (open) {
       setSelectedId(activeDocumentId);
+      setSelectedKind(
+        project.pages.includes(activeDocumentId) ? "page" : "cell",
+      );
       return;
     }
     setDraftName("");
@@ -124,10 +138,18 @@ export function CellManagerDialog({
 
   const selectedEntry =
     cells.find((cell) => cell.id === selectedId) ?? cells[0];
+  const pages = project.pages.flatMap((pageId) => {
+    const document = project.documents.find(
+      (candidate) => candidate.id === pageId,
+    );
+    return document ? [{ id: pageId, name: document.name }] : [];
+  });
+  const selectedPage = pages.find((page) => page.id === selectedId);
   const selectedDocument = project.documents.find(
     (document) => document.id === selectedEntry?.id,
   );
   const renameTarget = cells.find((cell) => cell.id === renameId);
+  const renamePageTarget = pages.find((page) => page.id === renameId);
   const deleteTarget = cells.find((cell) => cell.id === deleteId);
   const resetAction = RESET_ACTIONS.find(
     (action) => action.intent === resetIntent,
@@ -149,7 +171,11 @@ export function CellManagerDialog({
   function submitCellName(): void {
     const name = draftName.trim();
     if (!name) return;
-    if (renameTarget) onRename(renameTarget.id, name);
+    if (renameTarget || renamePageTarget) {
+      const targetId = renameTarget?.id ?? renamePageTarget!.id;
+      if (selectedKind === "page") onRenamePage(targetId, name);
+      else onRename(targetId, name);
+    } else if (selectedKind === "page") onCreatePage(name);
     else onCreate(name);
     dismissActionDialog();
   }
@@ -172,19 +198,45 @@ export function CellManagerDialog({
         <header className="cell-manager-header">
           <div>
             <p>Project hierarchy</p>
-            <h2 id="cell-manager-title">Cell Manager</h2>
+            <h2 id="cell-manager-title">Project Manager</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Cell Manager"
+            aria-label="Close Project Manager"
           >
             Close
           </button>
         </header>
 
         <div className="cell-manager-body">
-          <aside className="cell-manager-list" aria-label="Cells">
+          <aside className="cell-manager-list" aria-label="Project structure">
+            <div className="cell-manager-list-heading">
+              <span>Pages</span>
+              <span>{pages.length}</span>
+            </div>
+            <div className="cell-manager-list-scroll cell-manager-page-list">
+              {pages.map((page) => (
+                <button
+                  key={page.id}
+                  type="button"
+                  className="cell-manager-list-item"
+                  aria-selected={
+                    selectedKind === "page" && page.id === selectedId
+                  }
+                  onClick={() => {
+                    setSelectedKind("page");
+                    setSelectedId(page.id);
+                  }}
+                >
+                  <span>
+                    <strong>{page.name}</strong>
+                    <em>Page</em>
+                  </span>
+                  <small>Top-level schematic</small>
+                </button>
+              ))}
+            </div>
             <div className="cell-manager-list-heading">
               <span>Cells</span>
               <span>{cells.length}</span>
@@ -195,8 +247,13 @@ export function CellManagerDialog({
                   key={cell.id}
                   type="button"
                   className="cell-manager-list-item"
-                  aria-selected={cell.id === selectedEntry?.id}
-                  onClick={() => setSelectedId(cell.id)}
+                  aria-selected={
+                    selectedKind === "cell" && cell.id === selectedId
+                  }
+                  onClick={() => {
+                    setSelectedKind("cell");
+                    setSelectedId(cell.id);
+                  }}
                 >
                   <span>
                     <strong>{cell.name}</strong>
@@ -212,6 +269,7 @@ export function CellManagerDialog({
               type="button"
               className="cell-manager-new"
               onClick={() => {
+                setSelectedKind("cell");
                 setRenameId(null);
                 setDraftName("");
                 setDeleteId(null);
@@ -219,6 +277,19 @@ export function CellManagerDialog({
               }}
             >
               New Cell
+            </button>
+            <button
+              type="button"
+              className="cell-manager-new"
+              onClick={() => {
+                setSelectedKind("page");
+                setRenameId(null);
+                setDraftName("");
+                setDeleteId(null);
+                setCreating(true);
+              }}
+            >
+              New Page
             </button>
             <button
               type="button"
@@ -239,7 +310,57 @@ export function CellManagerDialog({
           </aside>
 
           <div className="cell-manager-detail">
-            {selectedEntry && selectedDocument ? (
+            {selectedKind === "page" && selectedPage ? (
+              <section
+                className="project-manager-page-detail"
+                aria-label="Page management"
+              >
+                <header className="cell-manager-detail-header">
+                  <div>
+                    <div className="cell-manager-title-row">
+                      <h3>{selectedPage.name}</h3>
+                      <span>Page</span>
+                    </div>
+                    <p>Top-level schematic page</p>
+                  </div>
+                  <div className="cell-manager-actions">
+                    <button
+                      type="button"
+                      onClick={() => onOpen(selectedPage.id)}
+                    >
+                      Open
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedKind("page");
+                        setRenameId(selectedPage.id);
+                        setDraftName(selectedPage.name);
+                      }}
+                    >
+                      Rename
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDuplicatePage(selectedPage.id)}
+                    >
+                      Duplicate
+                    </button>
+                    <button
+                      type="button"
+                      disabled={pages.length <= 1}
+                      onClick={() => onDeletePage(selectedPage.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </header>
+                <p className="project-manager-page-description">
+                  Pages may contain ordinary devices, wires, annotations, and
+                  reusable Cell instances.
+                </p>
+              </section>
+            ) : selectedEntry && selectedDocument ? (
               <>
                 <header className="cell-manager-detail-header">
                   <div>
@@ -355,7 +476,12 @@ export function CellManagerDialog({
           </div>
         </div>
 
-        {deleteTarget || resetPlan || creating || renameTarget || importing ? (
+        {deleteTarget ||
+        resetPlan ||
+        creating ||
+        renameTarget ||
+        renamePageTarget ||
+        importing ? (
           <div
             className="cell-manager-dialog-layer"
             onPointerDown={(event) =>

@@ -32,6 +32,6 @@ describe("ProjectNavigator", () => {
     expect(markup).toContain('aria-label="Pages"');
     expect(markup).toContain('aria-label="Cells"');
     expect(markup).toContain("AmplifierCell");
-    expect(markup).toContain("Cell Manager…");
+    expect(markup).toContain(">Manage</button>");
   });
 });

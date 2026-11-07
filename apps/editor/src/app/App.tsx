@@ -4152,6 +4152,25 @@ export function App({ project: initialProject }: AppProps) {
                     documentId: plan.rootDocumentId,
                   };
                 },
+                onCreatePage: (name) => {
+                  const pageId = createPage(name);
+                  if (pageId) {
+                    setOpenPageIds((current) => [...current, pageId]);
+                    setActivePageId(pageId);
+                    setCellManagerOpen(false);
+                  }
+                },
+                onRenamePage: renameCell,
+                onDeletePage: (documentId) => {
+                  if (deletePage(documentId)) setCellManagerOpen(false);
+                },
+                onDuplicatePage: (documentId) => {
+                  const pageId = duplicatePage(documentId);
+                  if (pageId) {
+                    setOpenPageIds((current) => [...current, pageId]);
+                    setActivePageId(pageId);
+                  }
+                },
               }
             : null
         }

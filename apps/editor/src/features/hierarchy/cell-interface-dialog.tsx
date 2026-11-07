@@ -10,7 +10,7 @@ type FormalParameter = NonNullable<
   SchematicDocument["netlist"]
 >["formalParameters"][number];
 
-/** Compact definition editor embedded in Cell Manager. */
+/** Compact definition editor embedded in Project Manager. */
 export function CellInterfaceEditor({
   cell,
   callerCount,

@@ -340,10 +340,29 @@
 
 .cell-manager-list {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, auto) auto minmax(0, 1fr) auto auto;
   min-height: 0;
   border-right: 1px solid var(--icm-border);
   background: var(--icm-surface-muted);
+}
+
+.cell-manager-page-list {
+  flex: 0 0 auto;
+  max-height: 10rem;
+}
+
+.project-manager-page-detail {
+  min-height: 100%;
+}
+
+.project-manager-page-description {
+  max-width: 44rem;
+  padding: var(--icm-space-3);
+  border: 1px solid var(--icm-border);
+  border-radius: var(--icm-radius-md);
+  color: var(--icm-text-muted);
+  background: var(--icm-surface-muted);
+  line-height: var(--icm-line-relaxed);
 }
 
 .cell-manager-list-heading {

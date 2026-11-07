@@ -130,11 +130,6 @@ export function ProjectNavigator({
           )}
         </div>
       </section>
-      <footer className="project-navigator-footer">
-        <button type="button" onClick={onManageCells}>
-          Cell Manager…
-        </button>
-      </footer>
     </aside>
   );
 }

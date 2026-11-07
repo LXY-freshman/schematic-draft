@@ -147,9 +147,9 @@ export function EditorHelpDialog({
               wire bend while drawing.
             </p>
             <p>
-              Cell Manager's <strong>Reset Cell</strong> section separates three
-              reversible operations. <strong>Clear Drawing</strong> removes
-              Route and drafting geometry but retains logical objects.{" "}
+              Project Manager's <strong>Reset Cell</strong> section separates
+              three reversible operations. <strong>Clear Drawing</strong>{" "}
+              removes Route and drafting geometry but retains logical objects.{" "}
               <strong>Reset Cell Placement</strong> returns Instances to the
               tray and removes Route geometry while retaining devices, Nets, and
               ports. <strong>Reset Cell Body</strong> removes non-interface
