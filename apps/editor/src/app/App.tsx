@@ -349,15 +349,17 @@ export function App({ project: initialProject }: AppProps) {
       return defaultPropertiesWidth(window.innerWidth);
     }
   });
-  const [navigatorHeight, setNavigatorHeightState] = useState(() => {
-    if (typeof window === "undefined") return NAVIGATOR_HEIGHT_DEFAULT;
-    const stored = Number(
-      window.localStorage.getItem(NAVIGATOR_HEIGHT_STORAGE_KEY),
-    );
-    return Number.isFinite(stored)
-      ? Math.min(NAVIGATOR_HEIGHT_MAX, Math.max(NAVIGATOR_HEIGHT_MIN, stored))
-      : NAVIGATOR_HEIGHT_DEFAULT;
-  });
+  const [navigatorHeight, setNavigatorHeightState] = useState<number | null>(
+    () => {
+      if (typeof window === "undefined") return null;
+      const stored = Number(
+        window.localStorage.getItem(NAVIGATOR_HEIGHT_STORAGE_KEY),
+      );
+      return Number.isFinite(stored)
+        ? Math.min(NAVIGATOR_HEIGHT_MAX, Math.max(NAVIGATOR_HEIGHT_MIN, stored))
+        : null;
+    },
+  );
   const setNavigatorHeight = (height: number): void => {
     const next = Math.round(
       Math.min(NAVIGATOR_HEIGHT_MAX, Math.max(NAVIGATOR_HEIGHT_MIN, height)),
@@ -367,6 +369,14 @@ export function App({ project: initialProject }: AppProps) {
       window.localStorage.setItem(NAVIGATOR_HEIGHT_STORAGE_KEY, String(next));
     } catch {
       // The panel remains resizable when browser storage is unavailable.
+    }
+  };
+  const restoreNavigatorHeight = (): void => {
+    setNavigatorHeightState(null);
+    try {
+      window.localStorage.removeItem(NAVIGATOR_HEIGHT_STORAGE_KEY);
+    } catch {
+      // The default ratio still applies when browser storage is unavailable.
     }
   };
   const setPropertiesWidth = (width: number): void => {
@@ -3811,7 +3821,7 @@ export function App({ project: initialProject }: AppProps) {
             setLibraryPanelOpen(true);
             setCompactLibraryPanelOpen(false);
             setLibraryWidth(248);
-            setNavigatorHeight(NAVIGATOR_HEIGHT_DEFAULT);
+            restoreNavigatorHeight();
             setStatus("Restored default panel layout");
           },
         }}
@@ -4194,7 +4204,12 @@ export function App({ project: initialProject }: AppProps) {
           {navigatorPanelOpen ? (
             <div
               className="navigator-panel-slot"
-              style={{ height: `${navigatorHeight}px` }}
+              style={
+                {
+                  "--icm-navigator-height":
+                    navigatorHeight === null ? "25%" : `${navigatorHeight}px`,
+                } as CSSProperties
+              }
             >
               <ProjectNavigator
                 project={project}
@@ -4212,7 +4227,7 @@ export function App({ project: initialProject }: AppProps) {
                 role="separator"
                 aria-orientation="horizontal"
                 aria-label="Resize the Navigator panel"
-                aria-valuenow={navigatorHeight}
+                aria-valuenow={navigatorHeight ?? 25}
                 aria-valuemin={NAVIGATOR_HEIGHT_MIN}
                 aria-valuemax={NAVIGATOR_HEIGHT_MAX}
                 tabIndex={0}
@@ -4221,7 +4236,11 @@ export function App({ project: initialProject }: AppProps) {
                   event.currentTarget.setPointerCapture(event.pointerId);
                   navigatorResizeOriginRef.current = {
                     pointerY: event.clientY,
-                    height: navigatorHeight,
+                    height:
+                      navigatorHeight ??
+                      event.currentTarget.parentElement?.getBoundingClientRect()
+                        .height ??
+                      NAVIGATOR_HEIGHT_DEFAULT,
                   };
                 }}
                 onPointerMove={(event) => {
@@ -4239,10 +4258,14 @@ export function App({ project: initialProject }: AppProps) {
                   const step = event.shiftKey ? 32 : 8;
                   if (event.key === "ArrowUp") {
                     event.preventDefault();
-                    setNavigatorHeight(navigatorHeight - step);
+                    setNavigatorHeight(
+                      (navigatorHeight ?? NAVIGATOR_HEIGHT_DEFAULT) - step,
+                    );
                   } else if (event.key === "ArrowDown") {
                     event.preventDefault();
-                    setNavigatorHeight(navigatorHeight + step);
+                    setNavigatorHeight(
+                      (navigatorHeight ?? NAVIGATOR_HEIGHT_DEFAULT) + step,
+                    );
                   }
                 }}
               />
