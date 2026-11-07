@@ -160,6 +160,72 @@
   padding-block: 0;
 }
 
+.project-navigator-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--icm-space-2);
+}
+
+.project-navigator-title small {
+  color: var(--icm-text-muted);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.project-navigator-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.project-navigator-path {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 30px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--icm-border);
+  background: var(--icm-surface-muted);
+}
+
+.project-navigator-path button {
+  min-height: 22px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: var(--icm-text-muted);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--icm-font-xs);
+}
+
+.project-navigator-path button:hover:not(:disabled) {
+  border-color: var(--icm-border-hover);
+  color: var(--icm-text);
+  background: var(--icm-surface-hover);
+}
+
+.project-navigator-path button:disabled {
+  opacity: 0.5;
+}
+
+.project-navigator-breadcrumb {
+  min-width: 0;
+  margin-left: 2px;
+  overflow: hidden;
+  color: var(--icm-text-muted);
+  font-size: var(--icm-font-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-navigator-enter {
+  margin-left: auto;
+  color: var(--icm-accent) !important;
+}
+
 .project-navigator-header button,
 .project-navigator-section-heading button,
 .project-navigator-footer button {
@@ -241,7 +307,7 @@
 }
 
 .project-navigator-item-main,
-.project-navigator-cell {
+.project-navigator-cell-open {
   flex: 1;
   min-width: 0;
   padding: 6px 8px;
@@ -253,6 +319,24 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.project-navigator-cell-place {
+  width: 26px;
+  height: 24px;
+  margin-right: 3px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: var(--icm-text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.project-navigator-cell-place:hover {
+  border-color: var(--icm-border-hover);
+  color: var(--icm-accent);
+  background: var(--icm-surface-hover);
 }
 
 .project-navigator-item-menu {

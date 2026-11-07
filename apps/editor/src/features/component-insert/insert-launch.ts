@@ -26,6 +26,12 @@ export function fullInsertLaunch(
   return { kind: "picker", scope: "all", initialSelectionId };
 }
 
-export function cellInsertLaunch(): InsertPickerLaunch {
-  return { kind: "picker", scope: "cells" };
+export function cellInsertLaunch(
+  initialSelectionId: string | null = null,
+): InsertPickerLaunch {
+  return {
+    kind: "picker",
+    scope: "cells",
+    ...(initialSelectionId === null ? {} : { initialSelectionId }),
+  };
 }

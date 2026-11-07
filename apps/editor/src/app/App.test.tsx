@@ -174,9 +174,9 @@ describe("editor shell", () => {
     project.documents.push(childDocument);
 
     const markup = renderToStaticMarkup(<App project={project} />);
-    expect(markup).toContain('data-testid="cell-navigation"');
+    expect(markup).toContain('aria-label="Cell hierarchy path"');
     expect(markup).toContain("Enter Cell");
-    expect(markup).toContain("dut (top)");
+    expect(markup).toContain("Top-level");
   });
 
   it("provides one Help entry without rendering its dialog by default", () => {

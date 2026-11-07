@@ -2580,6 +2580,18 @@ export function App({ project: initialProject }: AppProps) {
   const createCellFromNavigator = (): void => {
     setCellManagerOpen(true);
   };
+
+  const placeSpecificCell = (documentId: string): void => {
+    const candidate = cellInsertCandidates.find(
+      (item) => item.childDocumentId === documentId,
+    );
+    if (!candidate) return;
+    editorCommands.execute({
+      id: "insert.start",
+      launch: cellInsertLaunch(`cell:${documentId}`),
+    });
+    setStatus(`Choose a location for ${candidate.cellName}`);
+  };
   useEffect(() => {
     if (!selectedRouteId) setSelectedRouteSegmentIndex(null);
   }, [selectedRouteId]);
@@ -3911,22 +3923,6 @@ export function App({ project: initialProject }: AppProps) {
             setSelectionOpen(true);
           },
         }}
-        hierarchyToolbar={{
-          documents: project.documents,
-          activeDocumentId: document.id,
-          topDocumentId: project.topDocumentId,
-          navigationDepth: documentStack.length,
-          canEnter: hasHierarchyEnterSelection,
-          onUp: returnToParentDocument,
-          onTop: returnToTopDocument,
-          onSelectDocument: (documentId) => {
-            if (project.pages.includes(documentId)) setActivePageId(documentId);
-            selectDocumentFromHierarchy(documentId);
-          },
-          onEnter: enterSelectedHierarchy,
-          onManageCells: () => setCellManagerOpen(true),
-          onPlaceCell: placeCellInstance,
-        }}
         telemetry={{
           snapshot: {
             selectedInternalRouteCount: internalSelection.internalRoutes.length,
@@ -4270,6 +4266,13 @@ export function App({ project: initialProject }: AppProps) {
                 onCreateCell={createCellFromNavigator}
                 onManageCells={() => setCellManagerOpen(true)}
                 onClose={() => setNavigatorPanelOpen(false)}
+                documentStack={documentStack}
+                topDocumentId={project.topDocumentId}
+                canEnter={hasHierarchyEnterSelection}
+                onUp={returnToParentDocument}
+                onTop={returnToTopDocument}
+                onEnter={enterSelectedHierarchy}
+                onPlaceCell={placeSpecificCell}
               />
               <div
                 className="navigator-resize-handle"

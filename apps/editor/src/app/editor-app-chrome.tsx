@@ -6,7 +6,6 @@ import { DrawingToolbar } from "../features/editor-shell/drawing-toolbar";
 import { EditorTestTelemetry } from "../features/editor-shell/editor-test-telemetry";
 import { FileCommandMenu } from "../features/editor-shell/file-command-menu";
 import { ToolIcon } from "../features/editor-shell/tool-icon";
-import { HierarchyToolbar } from "../features/hierarchy/hierarchy-toolbar";
 import { PageTabs, type PageTabsProps } from "../features/hierarchy/page-tabs";
 import type { EdgeAlignmentMode } from "../features/selection/align-selection";
 import { dismissOpenCommandMenus } from "./editor-runtime-helpers";
@@ -73,7 +72,6 @@ export interface EditorAppChromeProps {
   };
   pageTabs: PageTabsProps | null;
   drawingToolbar: ComponentProps<typeof DrawingToolbar>;
-  hierarchyToolbar: ComponentProps<typeof HierarchyToolbar>;
   telemetry: ComponentProps<typeof EditorTestTelemetry>;
 }
 
@@ -118,7 +116,6 @@ export function EditorAppChrome({
   viewControls,
   pageTabs,
   drawingToolbar,
-  hierarchyToolbar,
   telemetry,
 }: EditorAppChromeProps) {
   const displayedProjectName = projectNameDraft ?? projectName;
@@ -407,7 +404,6 @@ export function EditorAppChrome({
         </div>
       </div>
       <DrawingToolbar {...drawingToolbar} />
-      <HierarchyToolbar {...hierarchyToolbar} />
       {pageTabs ? <PageTabs {...pageTabs} /> : null}
       <EditorTestTelemetry {...telemetry} />
     </header>

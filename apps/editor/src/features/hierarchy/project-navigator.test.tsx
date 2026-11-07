@@ -27,6 +27,13 @@ describe("ProjectNavigator", () => {
         onCreateCell={vi.fn()}
         onManageCells={vi.fn()}
         onClose={vi.fn()}
+        documentStack={[]}
+        topDocumentId={project.topDocumentId}
+        canEnter={false}
+        onUp={vi.fn()}
+        onTop={vi.fn()}
+        onEnter={vi.fn()}
+        onPlaceCell={vi.fn()}
       />,
     );
     expect(markup).toContain('aria-label="Project Navigator"');
