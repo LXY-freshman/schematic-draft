@@ -174,7 +174,6 @@ import { createExampleCommands } from "../features/editor-shell/example-commands
 import { createEditorNavigationController } from "../features/hierarchy/editor-navigation-controller";
 import { createProjectStructureCommands } from "../features/hierarchy/project-structure-commands";
 import { ProjectNavigator } from "../features/hierarchy/project-navigator";
-import { PageTabs } from "../features/hierarchy/page-tabs";
 import {
   createLibraryExampleProject,
   libraryProjectExamples,
@@ -3825,6 +3824,29 @@ export function App({ project: initialProject }: AppProps) {
             setStatus("Restored default panel layout");
           },
         }}
+        pageTabs={
+          pageTabsOpen
+            ? {
+                project,
+                activePageId,
+                onOpen: openPage,
+                onCreate: createPageFromNavigator,
+                onRename: managePage,
+                onDuplicate: (pageId) => {
+                  const created = duplicatePage(pageId);
+                  if (created) setActivePageId(created);
+                },
+                onDelete: (pageId) => {
+                  if (deletePage(pageId)) {
+                    const next = project.pages.find(
+                      (candidate) => candidate !== pageId,
+                    );
+                    if (next) setActivePageId(next);
+                  }
+                },
+              }
+            : null
+        }
         drawingToolbar={{
           leftPanelMode,
           libraryPanelOpen: visibleLibraryPanelOpen,
@@ -3900,27 +3922,6 @@ export function App({ project: initialProject }: AppProps) {
           },
         }}
       />
-      {pageTabsOpen ? (
-        <PageTabs
-          project={project}
-          activePageId={activePageId}
-          onOpen={openPage}
-          onCreate={createPageFromNavigator}
-          onRename={managePage}
-          onDuplicate={(pageId) => {
-            const created = duplicatePage(pageId);
-            if (created) setActivePageId(created);
-          }}
-          onDelete={(pageId) => {
-            if (deletePage(pageId)) {
-              const next = project.pages.find(
-                (candidate) => candidate !== pageId,
-              );
-              if (next) setActivePageId(next);
-            }
-          }}
-        />
-      ) : null}
       <EditorDialogLayer
         help={
           helpOpen
@@ -4272,6 +4273,20 @@ export function App({ project: initialProject }: AppProps) {
             </div>
           ) : null}
           <div className="devices-panel-slot">
+            <header className="devices-panel-header">
+              <strong>Devices</strong>
+              <button
+                type="button"
+                aria-label="Hide Devices"
+                title="Hide Devices"
+                onClick={() => {
+                  if (compactLayout) setCompactLibraryPanelOpen(false);
+                  else setLibraryPanelOpen(false);
+                }}
+              >
+                ×
+              </button>
+            </header>
             {leftPanelMode === "library" ? (
               <ShapesPanel
                 styleProfileId={document.presentation.styleProfileId}

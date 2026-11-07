@@ -7,6 +7,7 @@ import { EditorTestTelemetry } from "../features/editor-shell/editor-test-teleme
 import { FileCommandMenu } from "../features/editor-shell/file-command-menu";
 import { ToolIcon } from "../features/editor-shell/tool-icon";
 import { HierarchyToolbar } from "../features/hierarchy/hierarchy-toolbar";
+import { PageTabs, type PageTabsProps } from "../features/hierarchy/page-tabs";
 import type { EdgeAlignmentMode } from "../features/selection/align-selection";
 import { dismissOpenCommandMenus } from "./editor-runtime-helpers";
 
@@ -70,6 +71,7 @@ export interface EditorAppChromeProps {
     onTogglePageTabs(): void;
     onRestoreDefaultLayout(): void;
   };
+  pageTabs: PageTabsProps | null;
   drawingToolbar: ComponentProps<typeof DrawingToolbar>;
   hierarchyToolbar: ComponentProps<typeof HierarchyToolbar>;
   telemetry: ComponentProps<typeof EditorTestTelemetry>;
@@ -114,6 +116,7 @@ export function EditorAppChrome({
   helpOpen,
   onOpenHelp,
   viewControls,
+  pageTabs,
   drawingToolbar,
   hierarchyToolbar,
   telemetry,
@@ -405,6 +408,7 @@ export function EditorAppChrome({
       </div>
       <DrawingToolbar {...drawingToolbar} />
       <HierarchyToolbar {...hierarchyToolbar} />
+      {pageTabs ? <PageTabs {...pageTabs} /> : null}
       <EditorTestTelemetry {...telemetry} />
     </header>
   );

@@ -42,9 +42,15 @@ export function ProjectNavigator({
           Manage
         </button>
       </header>
-      <section aria-label="Pages" className="project-navigator-section">
+      <section
+        aria-label="Pages"
+        className="project-navigator-section project-navigator-group"
+      >
         <div className="project-navigator-section-heading">
-          <span>Pages</span>
+          <span className="project-navigator-section-title">
+            <strong>Pages</strong>
+            <small>{project.pages.length}</small>
+          </span>
           <button
             type="button"
             aria-label="Add Page"
@@ -54,7 +60,7 @@ export function ProjectNavigator({
             +
           </button>
         </div>
-        <div className="project-navigator-list">
+        <div className="project-navigator-list project-navigator-list-pages">
           {project.pages.map((pageId) => (
             <div
               className={
@@ -85,9 +91,15 @@ export function ProjectNavigator({
           ))}
         </div>
       </section>
-      <section aria-label="Cells" className="project-navigator-section">
+      <section
+        aria-label="Cells"
+        className="project-navigator-section project-navigator-group"
+      >
         <div className="project-navigator-section-heading">
-          <span>Cells</span>
+          <span className="project-navigator-section-title">
+            <strong>Cells</strong>
+            <small>{cells.length}</small>
+          </span>
           <button
             type="button"
             aria-label="Add Cell"
@@ -97,7 +109,7 @@ export function ProjectNavigator({
             +
           </button>
         </div>
-        <div className="project-navigator-list">
+        <div className="project-navigator-list project-navigator-list-cells">
           {cells.length === 0 ? (
             <small className="project-navigator-empty">No reusable Cells</small>
           ) : (
