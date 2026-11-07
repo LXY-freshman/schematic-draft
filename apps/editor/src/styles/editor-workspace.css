@@ -384,36 +384,60 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  border-right: 1px solid var(--icm-border);
+  margin: 4px 2px 3px;
+  border: 1px solid var(--icm-border);
+  border-radius: var(--icm-radius-sm);
+  background: var(--icm-surface-muted);
+  overflow: hidden;
+}
+
+.page-tab.active {
+  border-color: var(--icm-accent);
+  background: var(--icm-accent-tint);
+  box-shadow: 0 0 0 1px rgb(var(--icm-accent-rgb) / 10%);
 }
 
 .page-tab > button:first-child {
+  display: block;
   min-width: 90px;
-  padding: 8px 12px;
+  padding: 6px 10px;
   border: 0;
   color: var(--icm-text-muted);
   background: transparent;
   cursor: pointer;
+  text-align: left;
   white-space: nowrap;
 }
 
 .page-tab.active > button:first-child {
   color: var(--icm-text);
-  background: var(--icm-accent-tint);
-  box-shadow: inset 0 -2px var(--icm-accent);
+}
+
+.page-tab > button:first-child:hover {
+  color: var(--icm-text);
+  background: rgb(255 255 255 / 35%);
 }
 
 .page-tab-close {
-  padding: 7px 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
   border: 0;
+  border-left: 1px solid transparent;
   color: var(--icm-text-muted);
   background: transparent;
   cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
 }
 
 .page-tab-close:hover {
-  color: var(--icm-accent);
-  background: var(--icm-surface-hover);
+  border-left-color: var(--icm-border);
+  color: var(--icm-text);
+  background: rgb(0 0 0 / 7%);
 }
 
 .page-tabs-all {

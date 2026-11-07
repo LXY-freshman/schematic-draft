@@ -56,6 +56,7 @@ export function CellManagerDialog({
   onRenamePage,
   onDeletePage,
   onDuplicatePage,
+  initialCreateKind,
 }: {
   open: boolean;
   cells: readonly CellManagerEntry[];
@@ -98,6 +99,7 @@ export function CellManagerDialog({
   onRenamePage(documentId: string, name: string): void;
   onDeletePage(documentId: string): void;
   onDuplicatePage(documentId: string): void;
+  initialCreateKind?: "page" | "cell" | null;
 }) {
   const [selectedId, setSelectedId] = useState(activeDocumentId);
   const [selectedKind, setSelectedKind] = useState<"page" | "cell">(
@@ -118,8 +120,12 @@ export function CellManagerDialog({
   useEffect(() => {
     if (open) {
       setSelectedId(activeDocumentId);
-      setSelectedKind(
-        project.pages.includes(activeDocumentId) ? "page" : "cell",
+      const kind =
+        initialCreateKind ??
+        (project.pages.includes(activeDocumentId) ? "page" : "cell");
+      setSelectedKind(kind);
+      setCreating(
+        initialCreateKind !== undefined && initialCreateKind !== null,
       );
       return;
     }
@@ -134,7 +140,7 @@ export function CellManagerDialog({
     setImportCellId("");
     setImportBusy(false);
     setImportMessage("");
-  }, [activeDocumentId, open]);
+  }, [activeDocumentId, initialCreateKind, open, project.pages]);
 
   const selectedEntry =
     cells.find((cell) => cell.id === selectedId) ?? cells[0];

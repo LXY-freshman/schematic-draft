@@ -570,6 +570,9 @@ export function App({ project: initialProject }: AppProps) {
   );
   const [importReviewOpen, setImportReviewOpen] = useState(false);
   const [cellManagerOpen, setCellManagerOpen] = useState(false);
+  const [managerCreateKind, setManagerCreateKind] = useState<
+    "page" | "cell" | null
+  >(null);
   const [canvasContextMenu, setCanvasContextMenu] = useState<{
     x: number;
     y: number;
@@ -2566,18 +2569,12 @@ export function App({ project: initialProject }: AppProps) {
   };
 
   const createPageFromNavigator = (): void => {
-    const name = window.prompt("New Page name", "New Page");
-    if (name?.trim()) {
-      const pageId = createPage(name);
-      if (pageId) {
-        setOpenPageIds((current) => [...current, pageId]);
-        setActivePageId(pageId);
-        setDocumentStack([]);
-      }
-    }
+    setManagerCreateKind("page");
+    setCellManagerOpen(true);
   };
 
   const createCellFromNavigator = (): void => {
+    setManagerCreateKind("cell");
     setCellManagerOpen(true);
   };
 
@@ -4061,18 +4058,25 @@ export function App({ project: initialProject }: AppProps) {
                 cells: cellManagerEntries,
                 project,
                 activeDocumentId: document.id,
-                onClose: () => setCellManagerOpen(false),
+                onClose: () => {
+                  setManagerCreateKind(null);
+                  setCellManagerOpen(false);
+                },
+                initialCreateKind: managerCreateKind,
                 onCreate: (name) => {
                   createCell(name);
+                  setManagerCreateKind(null);
                   setCellManagerOpen(false);
                 },
                 onOpen: (documentId) => {
+                  setManagerCreateKind(null);
                   setCellManagerOpen(false);
                   switchDocument(documentId);
                 },
                 onRename: renameCell,
                 onDelete: (documentId) => {
                   if (deleteCell(documentId)) {
+                    setManagerCreateKind(null);
                     setCellManagerOpen(false);
                   }
                 },
@@ -4152,6 +4156,7 @@ export function App({ project: initialProject }: AppProps) {
                 onCreatePage: (name) => {
                   const pageId = createPage(name);
                   if (pageId) {
+                    setManagerCreateKind(null);
                     setOpenPageIds((current) => [...current, pageId]);
                     setActivePageId(pageId);
                     setCellManagerOpen(false);
@@ -4159,7 +4164,10 @@ export function App({ project: initialProject }: AppProps) {
                 },
                 onRenamePage: renameCell,
                 onDeletePage: (documentId) => {
-                  if (deletePage(documentId)) setCellManagerOpen(false);
+                  if (deletePage(documentId)) {
+                    setManagerCreateKind(null);
+                    setCellManagerOpen(false);
+                  }
                 },
                 onDuplicatePage: (documentId) => {
                   const pageId = duplicatePage(documentId);
@@ -4264,7 +4272,10 @@ export function App({ project: initialProject }: AppProps) {
                 onCreatePage={createPageFromNavigator}
                 onRenamePage={managePage}
                 onCreateCell={createCellFromNavigator}
-                onManageCells={() => setCellManagerOpen(true)}
+                onManageCells={() => {
+                  setManagerCreateKind(null);
+                  setCellManagerOpen(true);
+                }}
                 onClose={() => setNavigatorPanelOpen(false)}
                 documentStack={documentStack}
                 topDocumentId={project.topDocumentId}
