@@ -31,7 +31,7 @@ describe("CanvasGridOverlay", () => {
     expect(markup).not.toContain('id="grid-major"');
   });
 
-  it("tiles the coarse dots every seventh fine dot, anchored on the same origin", () => {
+  it("tiles the coarse dots every eighth fine dot, anchored on the same origin", () => {
     const markup = renderToStaticMarkup(
       <svg>
         <CanvasGridOverlay visible majorDots viewBox={viewBox} />
@@ -39,10 +39,10 @@ describe("CanvasGridOverlay", () => {
     );
     expect(markup).toContain('data-testid="canvas-grid-dots"');
     expect(markup).toContain('data-testid="canvas-grid-major-dots"');
-    expect(markup).toContain('data-grid-interval="7"');
-    // 7 fine steps of 10 units, in the same user space as the fine pattern, so
+    expect(markup).toContain('data-grid-interval="8"');
+    // 8 fine steps of 10 units, in the same user space as the fine pattern, so
     // a coarse dot always lands on a fine one however far the canvas is panned.
-    expect(markup).toContain('id="grid-major" x="-1.5" y="-1.5" width="70"');
+    expect(markup).toContain('id="grid-major" x="-1.5" y="-1.5" width="80"');
     expect(markup).toContain('class="canvas-grid-dot-major"');
   });
 

@@ -432,7 +432,7 @@ During component or Copy Placement, `R` turns the transient preview by 90 degree
 subsequent committed copy receives the same transient orientation, while the
 source selection remains unchanged. The status bar's grid button, beside the
 zoom controls, cycles the background grid through three states in that order:
-hidden, the fine dots alone, and the fine dots with every seventh one drawn
+hidden, the fine dots alone, and the fine dots with every eighth one drawn
 larger and darker so whole squares can be counted by eye. It reads **Grid Off**
 / **Grid On** / **Grid On · Coarse** in wide windows and collapses to its icon
 at half-window widths (1100px and below); `aria-pressed` is true in both shown

@@ -8,7 +8,7 @@ import { STYLE_KNOBS, styleOverrideDraft } from "./style-knobs";
 
 export interface CanvasPreferenceCodeValue {
   showGrid: boolean;
-  /** Mark every seventh dot of a shown grid. Ignored while showGrid is false. */
+  /** Mark every eighth dot of a shown grid. Ignored while showGrid is false. */
   majorGridDots: boolean;
   annotationGrid: 1 | 5 | 10;
   drawAngle: "free" | "45" | "orthogonal";

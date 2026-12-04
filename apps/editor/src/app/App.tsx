@@ -5746,7 +5746,7 @@ export function App({ project: initialProject }: AppProps) {
             setStatus("Grid on");
           } else if (!majorGridDots) {
             setMajorGridDots(true);
-            setStatus("Grid on, every 7th dot coarse");
+            setStatus("Grid on, every 8th dot coarse");
           } else {
             setGridDotsVisible(false);
             setMajorGridDots(false);

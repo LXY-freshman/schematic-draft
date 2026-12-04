@@ -8,6 +8,17 @@ Entries at and below `0.9.2` are inherited from
 this application was forked from. They describe the shared editing core; the
 hosted features some of them mention are gone.
 
+## 1.4.1 — Bug fixes (2026-12-04)
+
+### Fixed
+
+- **Multiline component labels stay at their anchor.** Continuation lines now
+  use the same x position as the first line in the editor and SVG/PNG/PDF
+  exports, including labels with different alignments and route markers.
+- **Coarse grid dots use eight small squares per interval.** The background
+  grid, its status-bar description, and its document settings now agree on the
+  requested eight-step rhythm.
+
 ## 1.4.0 — Pages and project navigation (2026-11-07)
 
 ### Added

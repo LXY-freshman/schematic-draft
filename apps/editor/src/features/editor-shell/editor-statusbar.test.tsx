@@ -41,7 +41,7 @@ describe("editor statusbar", () => {
   // off -> fine, fine -> coarse, coarse -> off.
   it.each([
     [false, false, "off", "Grid Off", "click to show the background grid"],
-    [true, false, "fine", "Grid On", "click to mark every 7th dot"],
+    [true, false, "fine", "Grid On", "click to mark every 8th dot"],
     [
       true,
       true,

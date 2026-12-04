@@ -18,11 +18,11 @@ import type { DiagnosticMarker } from "./diagnostic-markers";
 const GRID_STEP = 10;
 
 /**
- * Fine dots per coarse dot. Seven is close enough to a centimetre of ruled
- * paper to count squares by eye and prime enough that no smaller rhythm in the
- * artwork lines up with it.
+ * Fine dots per coarse dot. Eight gives the coarse grid the requested eight
+ * small-square rhythm for counting squares by eye, while keeping a distinct
+ * rhythm from the artwork.
  */
-const MAJOR_GRID_INTERVAL = 7;
+const MAJOR_GRID_INTERVAL = 8;
 
 const GRID_DOT_RADIUS = 0.7;
 const MAJOR_GRID_DOT_RADIUS = 1.5;

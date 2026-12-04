@@ -34,8 +34,8 @@ function gridToggleTitle(visible: boolean, major: boolean): string {
   const mode = gridMode(visible, major);
   if (mode === "off") return "Grid Off — click to show the background grid";
   if (mode === "fine")
-    return "Grid On — click to mark every 7th dot as a coarse one";
-  return "Grid On · Coarse — every 7th dot is a coarse one; click to hide the background grid";
+    return "Grid On — click to mark every 8th dot as a coarse one";
+  return "Grid On · Coarse — every 8th dot is a coarse one; click to hide the background grid";
 }
 
 function issuesBadge(issues: {

@@ -65,7 +65,7 @@ function fields(document: SchematicDocument): readonly CanvasPropertyField[] {
         { value: false, label: "Off" },
       ],
       description: "",
-      help: "Mark every 7th dot; nothing is drawn while Canvas grid is Off",
+      help: "Mark every 8th dot; nothing is drawn while Canvas grid is Off",
     },
     {
       path: "canvas.annotationGrid",

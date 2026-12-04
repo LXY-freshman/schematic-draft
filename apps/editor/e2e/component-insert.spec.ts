@@ -241,7 +241,7 @@ test("the status bar cycles the grid through its three states, labelled full-wid
   await expect(page.getByTestId("canvas-grid-dots")).toBeVisible();
   await expect(page.getByTestId("canvas-grid-major-dots")).toHaveCount(0);
 
-  // The first click marks every seventh dot; the fine grid stays underneath it.
+  // The first click marks every eighth dot; the fine grid stays underneath it.
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await expect(toggle).toHaveAttribute("data-grid-mode", "coarse");
