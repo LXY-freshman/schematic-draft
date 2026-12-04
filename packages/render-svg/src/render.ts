@@ -112,6 +112,7 @@ function renderAnnotationText(
   annotation: SchematicDocument["annotations"][number],
   profile: SchematicStyleProfile,
   logicalNets: ResolvedDocumentLogicalNets,
+  lineOriginX: number,
 ): string {
   const fontSize =
     schematicTextFontSize(annotation.kind, profile) *
@@ -119,7 +120,7 @@ function renderAnnotationText(
   return renderRichTextDocument(
     resolveAnnotationText(document, annotation, logicalNets),
     profile,
-    { fontSize },
+    { fontSize, lineOriginX },
   );
 }
 
@@ -1531,7 +1532,7 @@ export function buildSvgScene(
         });
         const text = formula
           ? formula
-          : `<text x="${markerTextX}" y="${markerTextY}" text-anchor="${textAnchor}"${colorOverride ? ` fill="${colorOverride}"` : ""}${schematicTextSizeAttribute("route-marker", profile, annotation.sizeScale)}>${renderAnnotationText(document, annotation, profile, logicalNets)}</text>`;
+          : `<text x="${markerTextX}" y="${markerTextY}" text-anchor="${textAnchor}"${colorOverride ? ` fill="${colorOverride}"` : ""}${schematicTextSizeAttribute("route-marker", profile, annotation.sizeScale)}>${renderAnnotationText(document, annotation, profile, logicalNets, markerTextX)}</text>`;
         return `<g ${attributes}><g transform="${transform}"><polygon data-role="current-arrow-head" points="${tipX},${y} ${baseX},${y - halfHeadWidth} ${baseX},${y + halfHeadWidth}" fill="${profile.foreground}"/></g>${text}</g>`;
       }
       if (annotation.kind === "power-label") {
@@ -1547,7 +1548,7 @@ export function buildSvgScene(
         });
         const text = formula
           ? `<g transform="${transform}">${formula}</g>`
-          : `<text x="${position.x}" y="${position.y}" text-anchor="${annotation.alignment}" transform="${transform}"${colorOverride ? ` fill="${colorOverride}"` : ""}${schematicTextSizeAttribute("power-label", profile, annotation.sizeScale)}>${renderAnnotationText(document, annotation, profile, logicalNets)}</text>`;
+          : `<text x="${position.x}" y="${position.y}" text-anchor="${annotation.alignment}" transform="${transform}"${colorOverride ? ` fill="${colorOverride}"` : ""}${schematicTextSizeAttribute("power-label", profile, annotation.sizeScale)}>${renderAnnotationText(document, annotation, profile, logicalNets, position.x)}</text>`;
         return `<g ${attributes}>${text}</g>`;
       }
       if (
@@ -1573,7 +1574,7 @@ export function buildSvgScene(
         });
         const text = formula
           ? formula
-          : `<text x="${position.x}" y="${position.y}" text-anchor="${annotation.alignment}"${colorOverride ? ` fill="${colorOverride}"` : ""}${schematicTextSizeAttribute("route-marker", profile, annotation.sizeScale)}>${renderAnnotationText(document, annotation, profile, logicalNets)}</text>`;
+          : `<text x="${position.x}" y="${position.y}" text-anchor="${annotation.alignment}"${colorOverride ? ` fill="${colorOverride}"` : ""}${schematicTextSizeAttribute("route-marker", profile, annotation.sizeScale)}>${renderAnnotationText(document, annotation, profile, logicalNets, position.x)}</text>`;
         return `<g ${attributes}><text data-role="polarity-positive" x="${position.x + positiveOffset.x}" y="${position.y + positiveOffset.y + 4}" text-anchor="middle" font-size="${profile.typography.polarityFontSize}"${polarityTypography}>+</text><text data-role="polarity-negative" x="${position.x + negativeOffset.x}" y="${position.y + negativeOffset.y + 4}" text-anchor="middle" font-size="${profile.typography.polarityFontSize}"${polarityTypography}>−</text>${text}</g>`;
       }
       const emphasis = "";
@@ -1624,7 +1625,7 @@ export function buildSvgScene(
       if (positioned) {
         return `<g transform="${transform}"><text ${attributes} x="${position.x}" y="${position.y}" text-anchor="start"${emphasis}${colorOverride ? ` fill="${colorOverride}"` : ""}${schematicTextSizeAttribute(annotation.kind, profile, annotation.sizeScale)}>${positioned.tspans}</text>${positioned.decorations}</g>${globalBadge}`;
       }
-      return `<text ${attributes} x="${position.x}" y="${position.y}" text-anchor="${annotation.alignment}" transform="${transform}"${emphasis}${colorOverride ? ` fill="${colorOverride}" color="${colorOverride}"` : ""}${schematicTextSizeAttribute(annotation.kind, profile, annotation.sizeScale)}>${renderAnnotationText(document, annotation, profile, logicalNets)}</text>${globalBadge}`;
+      return `<text ${attributes} x="${position.x}" y="${position.y}" text-anchor="${annotation.alignment}" transform="${transform}"${emphasis}${colorOverride ? ` fill="${colorOverride}" color="${colorOverride}"` : ""}${schematicTextSizeAttribute(annotation.kind, profile, annotation.sizeScale)}>${renderAnnotationText(document, annotation, profile, logicalNets, position.x)}</text>${globalBadge}`;
     })
     .join("");
 
